@@ -28,8 +28,10 @@ DEFAULT_VOYA_ROOT = LAB_ROOT.parent.parent / "VOYA-Collector"
 MODELS = MODEL_NAMES
 
 
-def manifest_path(scope: str) -> Path:
-    return LAB_ROOT / "manifests" / f"voya_{scope}_v1"
+def manifest_path(scope: str, split_mode: str = "frozen", split_seed: int = 42) -> Path:
+    if split_mode == "frozen":
+        return LAB_ROOT / "manifests" / f"voya_{scope}_v1"
+    return LAB_ROOT / "manifests" / f"voya_{scope}_signer_disjoint_s{split_seed}_v1"
 
 
 def _lab_source_sha256() -> str:
@@ -167,7 +169,7 @@ def _evaluate(model: nn.Module, loader: DataLoader, labels: list[dict], device: 
 
 
 def _load(args):
-    directory = Path(args.manifest_dir) if args.manifest_dir else manifest_path(args.scope)
+    directory = Path(args.manifest_dir) if args.manifest_dir else manifest_path(args.scope, args.split_mode, args.split_seed)
     if not (directory / "manifest.json").is_file():
         raise FileNotFoundError(f"Run prepare first: {directory / 'manifest.json'}")
     repo = Path(args.voya_root).resolve()
@@ -176,20 +178,38 @@ def _load(args):
     datasets, manifest = load_voya(repo, directory, args.feature_mode)
     if any(len(datasets[split]) == 0 for split in ("train", "val", "test")):
         raise ValueError("The prepared train/val/test splits must all contain samples")
+    if manifest.get("split_mode") == "signer-disjoint":
+        total = len(manifest["labels"])
+        val_covered = total - len(manifest["classes_without_val"])
+        test_covered = total - len(manifest["classes_without_test"])
+        print(
+            f"Signer-disjoint coverage: val {val_covered}/{total} classes, "
+            f"test {test_covered}/{total} classes. "
+            "Early stopping uses only classes present in val; interpret metrics with this coverage.",
+            file=sys.stderr, flush=True,
+        )
     return datasets, manifest, directory
 
 
 def command_prepare(args) -> None:
-    destination = Path(args.output) if args.output else manifest_path(args.scope)
-    manifest = prepare_voya(Path(args.voya_root), destination, args.scope)
+    destination = Path(args.output) if args.output else manifest_path(args.scope, args.split_mode, args.split_seed)
+    manifest = prepare_voya(
+        Path(args.voya_root), destination, args.scope,
+        split_mode=args.split_mode, split_seed=args.split_seed,
+    )
     print(json.dumps({
         "manifest": str(destination / "manifest.json"),
         "scope": args.scope,
+        "split_mode": manifest["split_mode"],
         "classes": len(manifest["labels"]),
         "selected_rows": manifest["selected_rows"],
         "usable_rows": manifest["usable_rows"],
         "rejected_by_label": manifest["rejected_by_label"],
         "classes_without_train": [item["label_original"] for item in manifest["classes_without_train"]],
+        "classes_without_val": manifest["classes_without_val"],
+        "classes_without_test": manifest["classes_without_test"],
+        "signers_per_split": manifest.get("signers_per_split"),
+        "duplicate_source_rows_removed": manifest.get("duplicate_source_rows_removed", 0),
     }, ensure_ascii=False, indent=2))
 
 
@@ -233,8 +253,9 @@ def command_train(args) -> dict:
     val_loader = _loader(datasets["val"], batch_size=args.batch_size, shuffle=False, seed=args.seed)
     test_loader = _loader(datasets["test"], batch_size=args.batch_size, shuffle=False, seed=args.seed)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-4)
+    split_tag = "" if manifest.get("split_mode", "frozen") == "frozen" else f"_{manifest['split_mode']}_ss{manifest['split_seed']}"
     run_dir = Path(args.out_dir) if args.out_dir else LAB_ROOT / "runs" / (
-        f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{args.model}_{args.scope}_{args.feature_mode}_s{args.seed}"
+        f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{args.model}_{args.scope}{split_tag}_{args.feature_mode}_s{args.seed}"
     )
     run_dir.mkdir(parents=True, exist_ok=False)
     stopper = EarlyStopper(args.early_stopping_patience, args.early_stopping_min_delta)
@@ -274,6 +295,8 @@ def command_train(args) -> dict:
                 "model_config": model.get_config(),
                 "state_dict": model.state_dict(),
                 "feature_mode": args.feature_mode,
+                "split_mode": manifest.get("split_mode", "frozen"),
+                "split_seed": manifest.get("split_seed"),
                 "labels": manifest["labels"],
                 "source_manifest": str(directory / "manifest.json"),
                 "source_split_sha256": manifest["source_split_sha256"],
@@ -297,6 +320,10 @@ def command_train(args) -> dict:
         "model": args.model,
         "feature_mode": args.feature_mode,
         "scope": args.scope,
+        "split_mode": manifest.get("split_mode", "frozen"),
+        "split_seed": manifest.get("split_seed"),
+        "classes_with_val_support": validation["classes_with_support"],
+        "classes_with_test_support": test["classes_with_support"],
         "device": str(device),
         "seed": args.seed,
         "epochs": args.epochs,
@@ -334,8 +361,9 @@ def command_compare(args) -> None:
     """Run all architectures on the same prepared split and training settings."""
     from labcore.reporting import write_comparison_report
 
+    split_tag = "" if args.split_mode == "frozen" else f"_{args.split_mode}_ss{args.split_seed}"
     suite = Path(args.out_dir) if args.out_dir else LAB_ROOT / "runs" / (
-        f"compare_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{args.scope}_{args.feature_mode}_s{args.seed}"
+        f"compare_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{args.scope}{split_tag}_{args.feature_mode}_s{args.seed}"
     )
     suite.mkdir(parents=True, exist_ok=False)
     rows = []
@@ -361,6 +389,9 @@ def command_compare(args) -> None:
         })
     summary = {
         "scope": args.scope, "feature_mode": args.feature_mode,
+        "split_mode": report["split_mode"], "split_seed": report["split_seed"],
+        "classes_with_val_support": report["classes_with_val_support"],
+        "classes_with_test_support": report["classes_with_test_support"],
         "seed": args.seed, "epochs": args.epochs,
         "batch_size": args.batch_size, "learning_rate": args.learning_rate,
         "early_stopping_patience": args.early_stopping_patience,
@@ -383,11 +414,15 @@ def main() -> None:
     subparsers = parser.add_subparsers(dest="command", required=True)
     prepare = subparsers.add_parser("prepare", help="Audit VOYA features and write Lab-only split manifests")
     prepare.add_argument("--scope", choices=("all", "alphabet"), default="all")
+    prepare.add_argument("--split-mode", choices=("frozen", "signer-disjoint"), default="frozen")
+    prepare.add_argument("--split-seed", type=int, default=42)
     prepare.add_argument("--output", type=Path)
     prepare.set_defaults(function=command_prepare)
     for command in ("smoke", "train", "compare"):
         sub = subparsers.add_parser(command)
         sub.add_argument("--scope", choices=("all", "alphabet"), default="all")
+        sub.add_argument("--split-mode", choices=("frozen", "signer-disjoint"), default="frozen")
+        sub.add_argument("--split-seed", type=int, default=42)
         sub.add_argument("--manifest-dir", type=Path)
         sub.add_argument("--feature-mode", choices=("xy", "xyz"), default="xy")
         sub.add_argument("--seed", type=int, default=42)

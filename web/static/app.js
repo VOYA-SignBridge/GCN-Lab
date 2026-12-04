@@ -16,10 +16,12 @@ const el = (id) => document.getElementById(id);
 const video = el("camera");
 const canvas = el("skeleton");
 const context = canvas.getContext("2d");
+const runSelect = el("runSelect");
 const modelSelect = el("modelSelect");
 const cameraButton = el("cameraButton");
 
 let models = [];
+let runs = [];
 let hands = null;
 let stream = null;
 let running = false;
@@ -78,9 +80,23 @@ function updateProgress() {
 function setModelMeta() {
   const model = models.find((item) => item.id === modelSelect.value);
   if (!model) return;
-  const score = model.test_accuracy == null ? "" : ` · Test accuracy ${(model.test_accuracy * 100).toFixed(1)}% (cùng signer)`;
-  el("modelMeta").textContent = `Checkpoint epoch ${model.best_epoch} · ${model.classes} nhãn${score}`;
-  el("datasetScope").textContent = model.feature_mode === "xy" ? "42 khớp × x,y" : "42 khớp × x,y,z";
+  const score = model.test_accuracy == null ? "" : ` · Test accuracy ${(model.test_accuracy * 100).toFixed(1)}%`;
+  const valCoverage = model.val_classes_with_support == null ? "" : ` · val ${model.val_classes_with_support}/${model.classes} nhãn`;
+  const testCoverage = model.test_classes_with_support == null ? "" : ` · test ${model.test_classes_with_support}/${model.classes} nhãn`;
+  el("modelMeta").textContent = `Checkpoint epoch ${model.best_epoch} · ${model.classes} nhãn${score}${valCoverage}${testCoverage}`;
+  const split = model.split_mode === "signer-disjoint" ? "Signer tách riêng" : "Split VOYA cũ";
+  const coords = model.feature_mode === "xy" ? "x,y" : "x,y,z";
+  el("datasetScope").textContent = `${split} · ${coords}`;
+}
+
+function selectRun(runId) {
+  const available = models.filter((model) => model.run_id === runId);
+  modelSelect.replaceChildren(...available.map((model) => new Option(model.title, model.id)));
+  modelSelect.disabled = available.length === 0;
+  generation++;
+  resetWindow();
+  setModelMeta();
+  if (running) setStatus("Đã đổi phiên bản, đang thu lại 60 frame", true);
 }
 
 async function loadModels() {
@@ -89,12 +105,16 @@ async function loadModels() {
     if (!response.ok) throw new Error(`Không tải được danh sách model (${response.status}).`);
     const data = await response.json();
     models = data.models;
-    modelSelect.replaceChildren(...models.map((model) => new Option(model.title, model.id)));
-    modelSelect.disabled = false;
+    runs = data.runs;
+    runSelect.replaceChildren(...runs.map((run) => new Option(run.title, run.id)));
+    runSelect.value = data.default_run;
+    runSelect.disabled = false;
+    selectRun(runSelect.value);
     cameraButton.disabled = false;
     el("deviceName").textContent = data.device.toUpperCase();
     setModelMeta();
   } catch (error) {
+    runSelect.replaceChildren(new Option("Không có lượt huấn luyện", ""));
     modelSelect.replaceChildren(new Option("Không có checkpoint", ""));
     showError(error.message || String(error));
   }
@@ -354,6 +374,7 @@ async function stopCamera() {
   setStatus("Sẵn sàng bật camera");
 }
 
+runSelect.addEventListener("change", () => selectRun(runSelect.value));
 modelSelect.addEventListener("change", () => {
   generation++;
   resetWindow();

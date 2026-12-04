@@ -5,22 +5,19 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import unicodedata
 from itertools import combinations
 from pathlib import Path
 
-from run import LAB_ROOT
+from labcore.data import _signer_tools
+from run import DEFAULT_VOYA_ROOT, LAB_ROOT
 
 
 SPLITS = ("train", "val", "test")
 
 
-def _identity(value: str) -> str:
-    return unicodedata.normalize("NFC", value.strip()).casefold()
-
-
-def audit(manifest_dir: Path) -> dict:
+def audit(manifest_dir: Path, voya_root: Path = DEFAULT_VOYA_ROOT) -> dict:
     manifest = json.loads((manifest_dir / "manifest.json").read_text(encoding="utf-8"))
+    identity, signer_map_sha = _signer_tools(voya_root.resolve())
     feature_hashes = manifest["feature_sha256"]
     rows = {}
     for split in SPLITS:
@@ -31,10 +28,10 @@ def audit(manifest_dir: Path) -> dict:
         result = set()
         for row in rows[split]:
             if field == "signer":
-                value = _identity(row.get("user_id") or "")
+                value = identity(row)
             elif field == "signer_session":
-                signer = _identity(row.get("user_id") or "")
-                session = _identity(row.get("session_id") or "")
+                signer = identity(row)
+                session = (row.get("session_id") or "").strip()
                 value = (signer, session) if signer and session else None
             elif field == "feature_sha256":
                 key = (row.get("storage_key") or "").replace("\\", "/")
@@ -55,6 +52,8 @@ def audit(manifest_dir: Path) -> dict:
         }
     return {
         "manifest_dir": str(manifest_dir.resolve()),
+        "split_mode": manifest.get("split_mode", "frozen"),
+        "signer_map_matches_prepare": manifest.get("signer_map_sha256") in (None, signer_map_sha),
         "split_counts": {
             split: {
                 "rows": len(rows[split]),
@@ -75,8 +74,9 @@ def audit(manifest_dir: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest-dir", type=Path, default=LAB_ROOT / "manifests" / "voya_alphabet_v1")
+    parser.add_argument("--voya-root", type=Path, default=DEFAULT_VOYA_ROOT)
     args = parser.parse_args()
-    print(json.dumps(audit(args.manifest_dir), ensure_ascii=False, indent=2))
+    print(json.dumps(audit(args.manifest_dir, args.voya_root), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

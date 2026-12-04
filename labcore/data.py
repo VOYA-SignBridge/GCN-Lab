@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import itertools
 import json
+import random
 import re
 import subprocess
 import sys
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -17,6 +20,7 @@ from torch.utils.data import Dataset
 
 SPLITS = ("train", "val", "test")
 SHAPE = (60, 126)
+SPLIT_MODES = ("frozen", "signer-disjoint")
 
 
 def _sha256(path: Path) -> str:
@@ -63,12 +67,149 @@ def _valid_feature(path: Path) -> tuple[bool, str]:
     return True, ""
 
 
-def prepare_voya(repo: Path, output: Path, scope: str) -> dict:
+def _signer_tools(repo: Path):
+    if str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    from processed.train_utils.signer_identity import LEGACY_SIGNER_MAP_PATH, canonical_signer
+
+    if not LEGACY_SIGNER_MAP_PATH.is_file():
+        raise FileNotFoundError(f"VOYA signer alias map is missing: {LEGACY_SIGNER_MAP_PATH}")
+
+    def identity(row: dict[str, str]) -> str:
+        return unicodedata.normalize("NFC", canonical_signer(row).strip()).casefold()
+
+    return identity, _sha256(LEGACY_SIGNER_MAP_PATH)
+
+
+def _assign_signer_disjoint(
+    repo: Path,
+    valid: dict[str, list[dict[str, str]]],
+    feature_sha: dict[str, str],
+    seed: int,
+) -> tuple[dict[str, list[dict[str, str]]], dict]:
+    """Pool frozen rows, remove exact duplicates, then assign whole signers."""
+    identity, signer_map_sha = _signer_tools(repo)
+    unique: list[dict[str, str]] = []
+    seen: dict[tuple[str, str], int] = {}
+    duplicate_rows = 0
+    for source_split in SPLITS:
+        for row in valid[source_split]:
+            signer = identity(row)
+            if not signer:
+                raise ValueError(f"Cannot make a signer-disjoint split: missing signer for {row.get('sample_uid')}")
+            key = (row.get("storage_key") or "").replace("\\", "/")
+            markers = [("storage_key", key), ("feature_sha256", feature_sha[key])]
+            if row.get("sample_uid"):
+                markers.append(("sample_uid", row["sample_uid"].strip()))
+            matches = {seen[marker] for marker in markers if marker in seen}
+            if len(matches) > 1:
+                raise ValueError("Conflicting duplicate identities across VOYA source splits")
+            if matches:
+                old = unique[next(iter(matches))]
+                if old["class_uid"] != row["class_uid"] or identity(old) != signer:
+                    raise ValueError("A duplicate feature has conflicting class or signer metadata")
+                old_key = (old.get("storage_key") or "").replace("\\", "/")
+                if feature_sha[old_key] != feature_sha[key]:
+                    raise ValueError("A repeated sample UID has conflicting feature content")
+                duplicate_rows += 1
+                index = next(iter(matches))
+            else:
+                index = len(unique)
+                unique.append(row)
+            for marker in markers:
+                seen[marker] = index
+
+    by_signer: dict[str, list[dict[str, str]]] = {}
+    for row in unique:
+        by_signer.setdefault(identity(row), []).append(row)
+    if len(by_signer) < 3:
+        raise ValueError("Signer-disjoint train/val/test needs at least three identified signers")
+    all_classes = {row["class_uid"] for row in unique}
+    class_signers = {
+        label: {identity(row) for row in unique if row["class_uid"] == label}
+        for label in all_classes
+    }
+    mandatory_train = {next(iter(signers)) for signers in class_signers.values() if len(signers) == 1}
+    free = sorted(set(by_signer) - mandatory_train)
+    signer_classes = {signer: {row["class_uid"] for row in rows} for signer, rows in by_signer.items()}
+    rng = random.Random(seed)
+
+    if len(free) <= 11:
+        candidates = itertools.product(SPLITS, repeat=len(free))
+    else:
+        # Keep the mode usable as more signers arrive; always try each held-out pair.
+        pair_candidates = (
+            tuple("val" if signer == val else "test" if signer == test else "train" for signer in free)
+            for val, test in itertools.permutations(free, 2)
+        )
+        random_candidates = (
+            tuple(rng.choices(SPLITS, weights=(7, 1.5, 1.5), k=len(free)))
+            for _ in range(50_000)
+        )
+        candidates = itertools.chain(pair_candidates, random_candidates)
+
+    best: tuple | None = None
+    best_assignment: dict[str, str] | None = None
+    total = len(unique)
+    for choices in candidates:
+        assignment = {signer: "train" for signer in mandatory_train}
+        assignment.update(zip(free, choices, strict=True))
+        groups = {split: [signer for signer, dest in assignment.items() if dest == split] for split in SPLITS}
+        if any(not signers for signers in groups.values()):
+            continue
+        train_classes = set().union(*(signer_classes[s] for s in groups["train"]))
+        if train_classes != all_classes:
+            continue
+        val_classes = set().union(*(signer_classes[s] for s in groups["val"]))
+        test_classes = set().union(*(signer_classes[s] for s in groups["test"]))
+        counts = {split: sum(len(by_signer[s]) for s in signers) for split, signers in groups.items()}
+        if counts["val"] < 10 or counts["test"] < 10:
+            continue
+        tie = int.from_bytes(hashlib.sha256(f"{seed}|{sorted(assignment.items())}".encode()).digest()[:8], "big")
+        score = (
+            len(test_classes), len(val_classes), len(groups["train"]), counts["train"],
+            -abs(counts["test"] - round(total * 0.15)),
+            -abs(counts["val"] - round(total * 0.15)), tie,
+        )
+        if best is None or score > best:
+            best = score
+            best_assignment = assignment
+    if best_assignment is None:
+        raise ValueError("No signer-disjoint split can retain all classes in train and at least 10 val/test rows")
+
+    assigned = {split: [] for split in SPLITS}
+    for row in unique:
+        assigned[best_assignment[identity(row)]].append(row)
+    for split in SPLITS:
+        assigned[split].sort(key=lambda row: (row["class_uid"], row.get("sample_uid") or "", row["storage_key"]))
+    meta = {
+        "signer_map_sha256": signer_map_sha,
+        "duplicate_source_rows_removed": duplicate_rows,
+        "signers_per_split": {split: sum(dest == split for dest in best_assignment.values()) for split in SPLITS},
+        "signer_fingerprints": {
+            split: sorted(hashlib.sha256(s.encode()).hexdigest()[:16]
+                          for s, dest in best_assignment.items() if dest == split)
+            for split in SPLITS
+        },
+    }
+    return assigned, meta
+
+
+def prepare_voya(
+    repo: Path, output: Path, scope: str, *, split_mode: str = "frozen", split_seed: int = 42,
+) -> dict:
     """Write filtered CSVs; never alter the frozen source split or feature files."""
     repo = repo.resolve()
     output = output.resolve()
     if scope not in {"all", "alphabet"}:
         raise ValueError("scope must be all or alphabet")
+    if split_mode not in SPLIT_MODES:
+        raise ValueError(f"split_mode must be one of {SPLIT_MODES}")
+    existing_manifest = output / "manifest.json"
+    if existing_manifest.is_file():
+        existing = json.loads(existing_manifest.read_text(encoding="utf-8"))
+        if existing.get("split_mode", "frozen") != split_mode or existing.get("scope") != scope:
+            raise ValueError(f"Output already contains a different manifest: {existing_manifest}")
     source = repo / "processed" / "splits"
     if not all((source / f"{name}.csv").is_file() for name in SPLITS):
         raise FileNotFoundError(f"VOYA split CSVs missing from {source}")
@@ -129,11 +270,19 @@ def prepare_voya(repo: Path, output: Path, scope: str) -> dict:
                 })
         valid[split] = good
 
+    split_meta = {}
+    if split_mode == "signer-disjoint":
+        valid, split_meta = _assign_signer_disjoint(repo, valid, feature_sha, split_seed)
+        used_keys = {(row.get("storage_key") or "").replace("\\", "/")
+                     for rows in valid.values() for row in rows}
+        feature_sha = {key: feature_sha[key] for key in used_keys}
+
     train_uids = {row["class_uid"] for row in valid["train"]}
     excluded = sorted(set(class_details) - train_uids)
     if not train_uids:
         raise ValueError("No VOYA classes have a readable training sample")
     # A class without train samples cannot be predicted by a supervised model.
+    output_columns = list(dict.fromkeys(column for split in SPLITS for column in fieldnames[split]))
     for split in SPLITS:
         valid[split] = [row for row in valid[split] if row["class_uid"] in train_uids]
 
@@ -149,7 +298,7 @@ def prepare_voya(repo: Path, output: Path, scope: str) -> dict:
                 raise AssertionError("Unexpected class after filtering")
         path = output / f"{split}.csv"
         with path.open("w", encoding="utf-8", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=fieldnames[split])
+            writer = csv.DictWriter(handle, fieldnames=output_columns if split_mode == "signer-disjoint" else fieldnames[split])
             writer.writeheader()
             writer.writerows(valid[split])
 
@@ -161,10 +310,12 @@ def prepare_voya(repo: Path, output: Path, scope: str) -> dict:
         commit = "unknown"
     manifest = {
         "schema_version": 1,
-        "source": "VOYA frozen research split",
+        "source": "VOYA frozen research pool regrouped by signer" if split_mode == "signer-disjoint" else "VOYA frozen research split",
         "repo_root_at_prepare": str(repo),
         "repo_commit": commit,
         "scope": scope,
+        "split_mode": split_mode,
+        "split_seed": split_seed if split_mode == "signer-disjoint" else None,
         "feature_version": "v1",
         "source_split_sha256": source_sha,
         "split_sha256": {split: _sha256(output / f"{split}.csv") for split in SPLITS},
@@ -174,7 +325,12 @@ def prepare_voya(repo: Path, output: Path, scope: str) -> dict:
         "rejected_rows": len(rejected),
         "rejected_by_label": dict(sorted(Counter(item["label_original"] for item in rejected).items())),
         "classes_without_train": [class_details[uid] for uid in excluded],
+        "classes_without_val": [item["label_original"] for item in labels
+                                if item["class_uid"] not in {row["class_uid"] for row in valid["val"]}],
+        "classes_without_test": [item["label_original"] for item in labels
+                                 if item["class_uid"] not in {row["class_uid"] for row in valid["test"]}],
         "labels": labels,
+        **split_meta,
     }
     (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (output / "rejected.json").write_text(json.dumps(rejected, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -202,6 +358,31 @@ class FeatureProjection(Dataset):
         return x, y, meta
 
 
+def _verify_signer_disjoint(repo: Path, manifest_dir: Path, manifest: dict) -> None:
+    identity, signer_map_sha = _signer_tools(repo)
+    if manifest.get("signer_map_sha256") != signer_map_sha:
+        raise ValueError("VOYA signer alias map changed since prepare; rerun prepare")
+    hashes = manifest["feature_sha256"]
+    seen: dict[str, set] = {kind: set() for kind in ("signer", "sample_uid", "storage_key", "feature_sha256")}
+    for split in SPLITS:
+        _, rows = _rows(manifest_dir / f"{split}.csv")
+        values = {kind: set() for kind in seen}
+        for row in rows:
+            signer = identity(row)
+            if not signer:
+                raise ValueError(f"Missing signer in {split}: {row.get('sample_uid')}")
+            key = (row.get("storage_key") or "").replace("\\", "/")
+            values["signer"].add(signer)
+            values["sample_uid"].add((row.get("sample_uid") or "").strip())
+            values["storage_key"].add(key)
+            values["feature_sha256"].add(hashes[key])
+        values["sample_uid"].discard("")
+        for kind, current in values.items():
+            if current & seen[kind]:
+                raise ValueError(f"Signer-disjoint manifest has shared {kind} across splits")
+            seen[kind].update(current)
+
+
 def load_voya(repo: Path, manifest_dir: Path, feature_mode: str) -> tuple[dict[str, Dataset], dict]:
     """Load the prepared split using the production VOYA NPZSignDataset."""
     repo = repo.resolve()
@@ -209,11 +390,15 @@ def load_voya(repo: Path, manifest_dir: Path, feature_mode: str) -> tuple[dict[s
     manifest = json.loads((manifest_dir / "manifest.json").read_text(encoding="utf-8"))
     if manifest.get("schema_version") != 1:
         raise ValueError("Unsupported manifest version")
+    if manifest.get("split_mode", "frozen") not in SPLIT_MODES:
+        raise ValueError("Unsupported split mode in manifest")
     for split in SPLITS:
         if _sha256(manifest_dir / f"{split}.csv") != manifest["split_sha256"][split]:
             raise ValueError(f"Prepared {split}.csv changed after audit")
     if not manifest.get("feature_sha256"):
         raise ValueError("Feature hashes absent; rerun prepare")
+    if manifest.get("split_mode") == "signer-disjoint":
+        _verify_signer_disjoint(repo, manifest_dir, manifest)
     dataset_root = (repo / "dataset").resolve()
     for key, expected in manifest["feature_sha256"].items():
         path = (dataset_root / key).resolve()
