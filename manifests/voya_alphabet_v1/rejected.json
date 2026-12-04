@@ -1,0 +1,282 @@
+[
+  {
+    "split": "train",
+    "sample_uid": "58c77b0585",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_58c77b0585.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "6dae171aea",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_6dae171aea.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "4798846d27",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_4798846d27.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "993c378cf1",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_993c378cf1.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "e9b4a07011",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_e9b4a07011.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "bb6f37a9dc",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_bb6f37a9dc.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "e17944836b",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_e17944836b.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "8c23ecf727",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_8c23ecf727.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "c99e554643",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_c99e554643.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "c34ff7763c",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_c34ff7763c.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "822f4696e5",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_822f4696e5.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "641080264a",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_641080264a.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "6a37d87ab2",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_6a37d87ab2.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "cd872c81aa",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_cd872c81aa.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "56786526eb",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_56786526eb.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "902e1f9d42",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_902e1f9d42.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "e30663da61",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_e30663da61.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "4acbbc35ac",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_4acbbc35ac.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "c58ab00bc4",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_c58ab00bc4.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "121d98b960",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_121d98b960.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "eb39935a67",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_eb39935a67.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "747568ac72",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_747568ac72.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "8f3ad9e576",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_8f3ad9e576.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "train",
+    "sample_uid": "227a6331f4",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_227a6331f4.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "val",
+    "sample_uid": "eac01d4acb",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_eac01d4acb.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "val",
+    "sample_uid": "d14d50b12c",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_d14d50b12c.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "val",
+    "sample_uid": "b1ba3a0f06",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_b1ba3a0f06.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "val",
+    "sample_uid": "28dccb4303",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_28dccb4303.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "val",
+    "sample_uid": "bcef15290f",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_bcef15290f.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "test",
+    "sample_uid": "3eb7b8f393",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_3eb7b8f393.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "test",
+    "sample_uid": "f73f9d5dd9",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_f73f9d5dd9.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "test",
+    "sample_uid": "880273e88e",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_880273e88e.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "test",
+    "sample_uid": "8c4c387b1c",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_8c4c387b1c.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "test",
+    "sample_uid": "197412cbab",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_197412cbab.npz",
+    "reason": "missing_or_empty"
+  },
+  {
+    "split": "test",
+    "sample_uid": "54ba909b91",
+    "class_uid": "795eec29-34d7-4b23-aba9-89cab7a5deec",
+    "label_original": "Q",
+    "storage_key": "features/vn/bang-chu-cai/class_q_795eec29/sample_54ba909b91.npz",
+    "reason": "missing_or_empty"
+  }
+]

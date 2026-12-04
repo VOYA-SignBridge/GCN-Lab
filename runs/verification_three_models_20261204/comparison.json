@@ -1,0 +1,41 @@
+{
+  "scope": "alphabet",
+  "feature_mode": "xy",
+  "seed": 42,
+  "epochs": 1,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "base_width": 16,
+  "runs": [
+    {
+      "model": "voya_handgcn",
+      "parameters": 130007,
+      "best_epoch": 1,
+      "validation_accuracy": 0.1744186046511628,
+      "validation_macro_f1_supported": 0.08753245181254622,
+      "test_accuracy": 0.23423423423423423,
+      "test_macro_f1_supported": 0.10868412292537831,
+      "run_dir": "runs\\verification_three_models_20261204\\voya_handgcn"
+    },
+    {
+      "model": "hd_gcn",
+      "parameters": 297986,
+      "best_epoch": 1,
+      "validation_accuracy": 0.046511627906976744,
+      "validation_macro_f1_supported": 0.0041797283176593526,
+      "test_accuracy": 0.08108108108108109,
+      "test_macro_f1_supported": 0.006875477463712757,
+      "run_dir": "runs\\verification_three_models_20261204\\hd_gcn"
+    },
+    {
+      "model": "ctr_gcn",
+      "parameters": 155152,
+      "best_epoch": 1,
+      "validation_accuracy": 0.05813953488372093,
+      "validation_macro_f1_supported": 0.004995004995004994,
+      "test_accuracy": 0.05405405405405406,
+      "test_macro_f1_supported": 0.004662004662004663,
+      "run_dir": "runs\\verification_three_models_20261204\\ctr_gcn"
+    }
+  ]
+}

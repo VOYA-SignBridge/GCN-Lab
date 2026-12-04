@@ -1,0 +1,60 @@
+{
+  "scope": "alphabet",
+  "feature_mode": "xy",
+  "seed": 42,
+  "epochs": 100,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "early_stopping_patience": 10,
+  "early_stopping_min_delta": 0.0,
+  "base_width": 16,
+  "runs": [
+    {
+      "model": "voya_handgcn",
+      "device": "cuda",
+      "parameters": 130007,
+      "best_epoch": 61,
+      "epochs_trained": 71,
+      "early_stopped": true,
+      "validation_accuracy": 0.9418604651162791,
+      "validation_macro_f1_supported": 0.9053030303030304,
+      "test_accuracy": 0.9099099099099099,
+      "test_macro_f1_supported": 0.8649488583312113,
+      "test_confusion_matrix_png": "voya_handgcn/test_confusion_matrix.png",
+      "test_confusion_counts_csv": "voya_handgcn/test_confusion_counts.csv",
+      "run_dir": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\compare_20261204T093514Z_alphabet_xy_s42\\voya_handgcn"
+    },
+    {
+      "model": "hd_gcn",
+      "device": "cuda",
+      "parameters": 297986,
+      "best_epoch": 40,
+      "epochs_trained": 50,
+      "early_stopped": true,
+      "validation_accuracy": 0.9883720930232558,
+      "validation_macro_f1_supported": 0.9884559884559885,
+      "test_accuracy": 0.9819819819819819,
+      "test_macro_f1_supported": 0.9790525576621832,
+      "test_confusion_matrix_png": "hd_gcn/test_confusion_matrix.png",
+      "test_confusion_counts_csv": "hd_gcn/test_confusion_counts.csv",
+      "run_dir": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\compare_20261204T093514Z_alphabet_xy_s42\\hd_gcn"
+    },
+    {
+      "model": "ctr_gcn",
+      "device": "cuda",
+      "parameters": 155152,
+      "best_epoch": 26,
+      "epochs_trained": 36,
+      "early_stopped": true,
+      "validation_accuracy": 0.9186046511627907,
+      "validation_macro_f1_supported": 0.9075167256985438,
+      "test_accuracy": 0.9369369369369369,
+      "test_macro_f1_supported": 0.928250834133187,
+      "test_confusion_matrix_png": "ctr_gcn/test_confusion_matrix.png",
+      "test_confusion_counts_csv": "ctr_gcn/test_confusion_counts.csv",
+      "run_dir": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\compare_20261204T093514Z_alphabet_xy_s42\\ctr_gcn"
+    }
+  ],
+  "device": "cuda",
+  "lab_source_sha256": "177c41110262e23c8269729377c7a463a3d5d91f92026230a9dcb61a46238523"
+}

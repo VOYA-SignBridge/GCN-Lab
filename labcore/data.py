@@ -1,0 +1,240 @@
+"""Prepare an auditable VOYA split and reuse VOYA's NPZ loader."""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+from torch.utils.data import Dataset
+
+
+SPLITS = ("train", "val", "test")
+SHAPE = (60, 126)
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _rows(path: Path) -> tuple[list[str], list[dict[str, str]]]:
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        return list(reader.fieldnames or []), list(reader)
+
+
+def _feature_path(repo: Path, row: dict[str, str]) -> Path:
+    key = (row.get("storage_key") or "").replace("\\", "/").strip()
+    if not key.startswith("features/"):
+        raise ValueError(f"Missing or unexpected storage_key: {key!r}")
+    data_root = (repo / "dataset").resolve()
+    path = (data_root / key).resolve()
+    if not path.is_relative_to(data_root):
+        raise ValueError(f"Feature path leaves dataset root: {key!r}")
+    return path
+
+
+def _valid_feature(path: Path) -> tuple[bool, str]:
+    if not path.is_file() or path.stat().st_size == 0:
+        return False, "missing_or_empty"
+    try:
+        with np.load(path, allow_pickle=False) as archive:
+            if "sequence" not in archive:
+                return False, "no_sequence"
+            sequence = archive["sequence"]
+            if sequence.shape != SHAPE:
+                return False, f"shape_{tuple(sequence.shape)}"
+            if not np.issubdtype(sequence.dtype, np.number):
+                return False, "non_numeric"
+            if not np.isfinite(sequence).all():
+                return False, "non_finite"
+    except Exception as exc:
+        return False, f"unreadable_{type(exc).__name__}"
+    return True, ""
+
+
+def prepare_voya(repo: Path, output: Path, scope: str) -> dict:
+    """Write filtered CSVs; never alter the frozen source split or feature files."""
+    repo = repo.resolve()
+    output = output.resolve()
+    if scope not in {"all", "alphabet"}:
+        raise ValueError("scope must be all or alphabet")
+    source = repo / "processed" / "splits"
+    if not all((source / f"{name}.csv").is_file() for name in SPLITS):
+        raise FileNotFoundError(f"VOYA split CSVs missing from {source}")
+    frozen_path = source / "FROZEN_RESEARCH_SPLITS.json"
+    frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
+    source_sha = {split: _sha256(source / f"{split}.csv") for split in SPLITS}
+    for split in SPLITS:
+        if source_sha[split] != frozen["files"][f"{split}.csv"]["sha256"]:
+            raise ValueError(f"Frozen VOYA {split}.csv does not match its recorded SHA-256")
+    output.mkdir(parents=True, exist_ok=True)
+
+    fieldnames: dict[str, list[str]] = {}
+    selected: dict[str, list[dict[str, str]]] = {}
+    valid: dict[str, list[dict[str, str]]] = {}
+    rejected: list[dict[str, str]] = []
+    class_details: dict[str, dict[str, str]] = {}
+    checked: dict[Path, tuple[bool, str]] = {}
+    feature_sha: dict[str, str] = {}
+
+    for split in SPLITS:
+        csv_path = source / f"{split}.csv"
+        columns, rows = _rows(csv_path)
+        fieldnames[split] = columns
+        chosen = [
+            row for row in rows
+            if scope == "all" or re.fullmatch(r"[A-Z]", (row.get("label_original") or "").strip())
+        ]
+        selected[split] = chosen
+        good: list[dict[str, str]] = []
+        for row in chosen:
+            uid = (row.get("class_uid") or "").strip()
+            if not uid:
+                raise ValueError(f"{split} row lacks class_uid: {row.get('sample_uid')}")
+            detail = {
+                "class_uid": uid,
+                "label_original": (row.get("label_original") or "").strip(),
+                "language": (row.get("language") or "").strip(),
+                "dialect": (row.get("dialect") or "").strip(),
+            }
+            old = class_details.setdefault(uid, detail)
+            if old != detail:
+                raise ValueError(f"Conflicting metadata for class_uid={uid}")
+            path = _feature_path(repo, row)
+            if path not in checked:
+                checked[path] = _valid_feature(path)
+            ok, reason = checked[path]
+            if ok:
+                good.append(row)
+                feature_sha[(row.get("storage_key") or "").replace("\\", "/")] = _sha256(path)
+            else:
+                rejected.append({
+                    "split": split,
+                    "sample_uid": row.get("sample_uid") or "",
+                    "class_uid": uid,
+                    "label_original": detail["label_original"],
+                    "storage_key": row.get("storage_key") or "",
+                    "reason": reason,
+                })
+        valid[split] = good
+
+    train_uids = {row["class_uid"] for row in valid["train"]}
+    excluded = sorted(set(class_details) - train_uids)
+    if not train_uids:
+        raise ValueError("No VOYA classes have a readable training sample")
+    # A class without train samples cannot be predicted by a supervised model.
+    for split in SPLITS:
+        valid[split] = [row for row in valid[split] if row["class_uid"] in train_uids]
+
+    labels = sorted((class_details[uid] for uid in train_uids), key=lambda x: (
+        x["language"], x["dialect"], x["label_original"], x["class_uid"]
+    ))
+    for index, detail in enumerate(labels):
+        detail["index"] = index
+    mapping = {detail["class_uid"]: detail["index"] for detail in labels}
+    for split in SPLITS:
+        for row in valid[split]:
+            if row["class_uid"] not in mapping:
+                raise AssertionError("Unexpected class after filtering")
+        path = output / f"{split}.csv"
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fieldnames[split])
+            writer.writeheader()
+            writer.writerows(valid[split])
+
+    try:
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=repo, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except Exception:
+        commit = "unknown"
+    manifest = {
+        "schema_version": 1,
+        "source": "VOYA frozen research split",
+        "repo_root_at_prepare": str(repo),
+        "repo_commit": commit,
+        "scope": scope,
+        "feature_version": "v1",
+        "source_split_sha256": source_sha,
+        "split_sha256": {split: _sha256(output / f"{split}.csv") for split in SPLITS},
+        "feature_sha256": dict(sorted(feature_sha.items())),
+        "selected_rows": {split: len(selected[split]) for split in SPLITS},
+        "usable_rows": {split: len(valid[split]) for split in SPLITS},
+        "rejected_rows": len(rejected),
+        "rejected_by_label": dict(sorted(Counter(item["label_original"] for item in rejected).items())),
+        "classes_without_train": [class_details[uid] for uid in excluded],
+        "labels": labels,
+    }
+    (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (output / "rejected.json").write_text(json.dumps(rejected, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+class FeatureProjection(Dataset):
+    """Use the same VOYA samples as 42x2 or 42x3 hand landmarks."""
+
+    def __init__(self, source: Dataset, feature_mode: str):
+        if feature_mode not in {"xy", "xyz"}:
+            raise ValueError("feature_mode must be xy or xyz")
+        self.source = source
+        self.feature_mode = feature_mode
+
+    def __len__(self) -> int:
+        return len(self.source)
+
+    def __getitem__(self, index: int):
+        x, y, meta = self.source[index]
+        if tuple(x.shape) != SHAPE:
+            raise ValueError(f"Expected VOYA {SHAPE}, got {tuple(x.shape)}")
+        if self.feature_mode == "xy":
+            x = x.reshape(60, 42, 3)[..., :2].contiguous().reshape(60, 84)
+        return x, y, meta
+
+
+def load_voya(repo: Path, manifest_dir: Path, feature_mode: str) -> tuple[dict[str, Dataset], dict]:
+    """Load the prepared split using the production VOYA NPZSignDataset."""
+    repo = repo.resolve()
+    manifest_dir = manifest_dir.resolve()
+    manifest = json.loads((manifest_dir / "manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("schema_version") != 1:
+        raise ValueError("Unsupported manifest version")
+    for split in SPLITS:
+        if _sha256(manifest_dir / f"{split}.csv") != manifest["split_sha256"][split]:
+            raise ValueError(f"Prepared {split}.csv changed after audit")
+    if not manifest.get("feature_sha256"):
+        raise ValueError("Feature hashes absent; rerun prepare")
+    dataset_root = (repo / "dataset").resolve()
+    for key, expected in manifest["feature_sha256"].items():
+        path = (dataset_root / key).resolve()
+        if not path.is_relative_to(dataset_root) or not path.is_file() or _sha256(path) != expected:
+            raise ValueError(f"Feature changed since audit: {key}")
+    if str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    from processed.train_utils.dataset_loader import NPZSignDataset
+
+    mapping = {item["class_uid"]: int(item["index"]) for item in manifest["labels"]}
+    datasets = {}
+    for split in SPLITS:
+        source = NPZSignDataset(
+            manifest_dir / f"{split}.csv",
+            root=repo / "dataset" / "features",
+            class_uid_to_target_idx=mapping,
+            to_tensor=True,
+            feature_version="v1",
+        )
+        expected = manifest["usable_rows"][split]
+        if len(source) != expected:
+            raise RuntimeError(f"{split} changed since audit: expected {expected}, loaded {len(source)}")
+        datasets[split] = FeatureProjection(source, feature_mode)
+    return datasets, manifest
