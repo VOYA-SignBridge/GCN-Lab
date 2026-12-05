@@ -1,0 +1,15 @@
+{
+  "title": "VOYA HandGCN · new_resource · signer riêng",
+  "checkpoint": "unversioned/alphabet/unversioned/hdgcn/seed_42/handgcn_alphabet_20261205_143435.pt",
+  "checkpoint_sha256": "a7d7b0fe5dcc094b7ae8ab28f44306b73c8b31c6cd83c5f8d5dbd34a8bf7405f",
+  "split_mode": "signer-disjoint",
+  "augmentation_profile": "full",
+  "val_classes_with_support": 29,
+  "test_classes_with_support": 30,
+  "split_manifest": "manifests/new_resource_alphabet_signer_v1/split_metadata.json",
+  "source_csv_sha256": {
+    "labels_csv": "e5578710ca81ea93766edc16c1911c64e2ed713fc9a9093a06bc130786befae0",
+    "samples_csv": "3ebc0e0a4836348c2998bb2d131692aefde37c6bfc0b83e0334431d222b6418c"
+  },
+  "default_for_web": true
+}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 from collections import Counter
 from pathlib import Path
 
@@ -83,15 +84,36 @@ def write_comparison_report(suite: Path, summary: dict) -> Path:
         "# So sánh ba kiến trúc trên VOYA",
         "",
         f"- Phạm vi: `{summary['scope']}`; đầu vào: `{summary['feature_mode']}`; seed: `{summary['seed']}`.",
+        ("- Chia theo mẫu, phân tầng từng nhãn: signer có thể xuất hiện ở train/val/test; "
+         "test đo người ký đã thấy, không phải khả năng tổng quát sang signer mới."
+         if summary.get("split_mode") == "sample" else
+         f"- Chế độ chia: `{summary.get('split_mode', 'frozen')}`."),
         f"- Thiết bị: `{summary.get('device', 'not recorded')}`.",
+        f"- Augmentation train: `{summary.get('augmentation', {}).get('profile', 'none')}`; val/test không augmentation.",
+        (f"- Train bổ sung: {summary['external_train']['samples']} clip từ MSL-ABC "
+         f"(B/C/I/L/O/U/V); val/test chỉ gồm VOYA. "
+         f"[Nguồn, CC BY 4.0]({summary['external_train']['citation']})."
+         if summary.get("external_train") else "- Train bổ sung: không."),
         f"- Epoch tối đa: {summary['epochs']}; early stopping patience: {summary['early_stopping_patience']}.",
         "- Chọn checkpoint theo macro-F1 validation; accuracy và macro-F1 test dùng để báo cáo.",
         "- Macro-F1 được tính trên các lớp có mẫu trong split tương ứng.",
         "- Ma trận: hàng là nhãn thật, cột là nhãn dự đoán; màu là tỷ lệ theo hàng, số trong ô là số mẫu.",
+    ]
+    audit_path = suite / "split_audit.json"
+    if summary.get("split_mode") == "sample" and audit_path.is_file():
+        audit = json.loads(audit_path.read_text(encoding="utf-8"))
+        lines.append(
+            f"- [Kiểm tra split](split_audit.json): train/test chung "
+            f"{audit['pairwise_overlap']['train_test']['shared_signer']} signer và "
+            f"{audit['pairwise_overlap']['train_test']['shared_signer_session']} phiên thu; "
+            f"{audit['test_rows_same_session_as_train']}/{audit['test_rows_with_session_id']} "
+            "mẫu test có session_id thuộc phiên đã thấy ở train."
+        )
+    lines.extend([
         "",
         "| Mô hình | Tham số | Epoch chạy | Epoch tốt nhất | Val macro-F1 | Test accuracy | Test macro-F1 |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ]
+    ])
     for row in summary["runs"]:
         lines.append(
             f"| `{row['model']}` | {row['parameters']:,} | {row['epochs_trained']} | "

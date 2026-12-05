@@ -1,51 +1,52 @@
 # VOYA Lab: HandGCN, HD-GCN, CTR-GCN
 
-Lab huấn luyện và so sánh ba kiến trúc trên skeleton bàn tay VOYA (60 frame, 42 khớp). `voya_handgcn` dùng kiến trúc/loader của VOYA; `hd_gcn` và `ctr_gcn` là bản chuyển thể sang 42 khớp tay. Dataset Multi-VSL chưa được đưa vào. Các lượt chạy Lab hiện tại chưa bật augmentation khi huấn luyện.
+So sánh ba kiến trúc trên chuỗi skeleton bàn tay VOYA (60 frame × 42 khớp, tọa độ `xyz`). `voya_handgcn` dùng đúng model HandGCN của VOYA; `hd_gcn` và `ctr_gcn` là các bản chuyển thể cho 42 khớp tay, không phải checkpoint nguyên bản của bài báo.
 
-## Kết quả hiện tại
+## Dữ liệu
 
-Lượt `compare_20261204T093514Z_alphabet_xy_s42`: 22 chữ cái, đầu vào `xy`, seed 42, tối đa 100 epoch, early stopping 10 epoch. Mỗi model được chấm trên cùng 111 mẫu test.
+Hai lượt dưới đây dùng cùng **2.582 mẫu VOYA đã duyệt**, có feature hợp lệ và đã loại chuỗi trùng, gồm **30 nhãn bảng chữ cái**. Không dùng MSL hoặc dữ liệu ngoài. Cả ba model cùng seed 42, batch size 32, tối đa 80 epoch, early stopping patience 15, `xyz` và augmentation VOYA `full` chỉ trong train.
+
+## Không trộn signer giữa các tập
+
+Train **1.839 mẫu / 6 signer**, validation **443 mẫu / 1 signer**, test **300 mẫu / 1 signer**. Test có 10 mẫu cho mỗi nhãn; validation thiếu nhãn Z.
 
 | Mô hình | Test accuracy | Test macro-F1 | Epoch tốt nhất |
 | --- | ---: | ---: | ---: |
-| VOYA HandGCN | 90,99% | 86,49% | 61 |
-| **HD-GCN** | **98,20%** | **97,91%** | 40 |
-| CTR-GCN | 93,69% | 92,83% | 26 |
+| VOYA HandGCN | 74,00% | 71,39% | 74 |
+| **HD-GCN** | **85,00%** | **82,87%** | 35 |
+| CTR-GCN | 83,00% | 81,84% | 60 |
 
-![Ma trận nhầm lẫn HD-GCN trên 111 mẫu test](docs/hd_gcn_alphabet_xy_confusion_matrix.png)
+[Report và metric từng nhãn](runs/compare_newresource_alphabet_voyaonly_signer_xyz_s42_full/comparison_report.md) · [Checkpoint HD-GCN](runs/compare_newresource_alphabet_voyaonly_signer_xyz_s42_full/hd_gcn/best.pt)
 
-**Giới hạn:** Đây là kết quả trên split cũ, chưa đo khả năng nhận diện signer mới. Sau khi chuẩn hóa alias, cả 6 signer xuất hiện trong train/val/test; 13 mẫu trùng train–val và 4 mẫu trùng val–test. Không dùng 98,20% làm ước lượng độ chính xác ngoài thực tế.
+![Ma trận nhầm lẫn HD-GCN, test signer riêng](runs/compare_newresource_alphabet_voyaonly_signer_xyz_s42_full/hd_gcn/test_confusion_matrix.png)
 
-## Chữ B tay phải và dữ liệu VOYA
+Đây là kết quả trên **một signer chưa xuất hiện trong train**; cần thêm signer test để ước lượng độ chính xác tổng quát ổn định hơn.
 
-- Trong manifest Lab: B có 39 mẫu train (28 chỉ tay phải, 11 chỉ tay trái), 4 val (đều tay trái), 9 test (6 tay phải). Chỉ có 3 signer trong train. HD-GCN đúng 9/9 mẫu B test cũ, nhưng điều đó chưa giải thích được lỗi khi bạn dùng camera.
-- Checkpoint bảng chữ cái đang được cấu hình trong VOYA dùng augmentation `full` **khi train**, chỉ trên train loader: nhiễu tọa độ, co giãn/dịch nhẹ, bỏ điểm, dịch thời gian và phản chiếu đổi tay với xác suất 0,5. Augmentation này không ghi đè dữ liệu nguồn. Toàn bộ 728 dòng alphabet của manifest Lab cũ có `augment_id=0`; Lab hiện chưa bật augmentation khi train.
-- VOYA cũng trộn signer: mã HPO ghi split triển khai `alphabet_deploy_v23` có cùng 6 signer ở train/val/test (CSV của lượt đó không còn trên máy để kiểm lại). Split vận hành mới hơn (08/11/2026) chia theo **mẫu**, không theo signer: train/val chung 8 signer, train/test chung 6 signer. Split mới có 105 mẫu B train (71 chỉ tay phải) nhưng Lab chưa dùng dữ liệu này.
+## Có trộn signer giữa các tập
 
-Để bổ sung B, ưu tiên clip **tay phải từ người ký mới**, nhiều góc và phiên thu; giữ nguyên video/landmark nguồn và `user_id`/`session_id`.
+Cùng pool 2.582 mẫu được chia theo từng nhãn, tỷ lệ xấp xỉ 70/15/15: train **1.806**, validation **385**, test **391** mẫu. Bảy signer trong test cũng có trong train. Không có sample UID, file hay feature trùng giữa các tập, nhưng train/test chung **31 phiên thu**; cả 310 mẫu test có `session_id` đều thuộc phiên đã xuất hiện trong train.
 
-## Chia theo signer
+| Mô hình | Test accuracy | Test macro-F1 | Epoch tốt nhất |
+| --- | ---: | ---: | ---: |
+| VOYA HandGCN | 95,14% | 94,78% | 78 |
+| HD-GCN | 97,70% | 97,59% | 61 |
+| **CTR-GCN** | **97,95%** | **97,83%** | 44 |
 
-Mode `signer-disjoint` gộp các mẫu hợp lệ từ split VOYA cũ, bỏ 17 mẫu trùng, chuẩn hóa alias signer rồi chia nguyên signer sang train/val/test. Manifest riêng: 415 train (3 signer), 24 val (2 signer), 272 test (1 signer); không còn trùng signer hoặc feature giữa các tập. Train có đủ 22 chữ, val chỉ có 3 chữ, test có 21 chữ (thiếu P). Vì dữ liệu hiện chỉ có 6 signer và P chỉ do một signer thực hiện, early stopping theo val macro-F1 rất hạn chế; cần thêm signer cho các chữ còn thiếu trước khi coi đây là đánh giá ổn định.
+[Report và metric từng nhãn](runs/compare_newresource_alphabet_voyaonly_sample_xyz_s42_full/comparison_report.md) · [Kiểm tra overlap](runs/compare_newresource_alphabet_voyaonly_sample_xyz_s42_full/split_audit.json) · [Checkpoint HD-GCN](runs/compare_newresource_alphabet_voyaonly_sample_xyz_s42_full/hd_gcn/best.pt)
 
-Lượt `compare_20261204T120055Z_alphabet_signer-disjoint_ss42_xy_s42`: HD-GCN đạt cao nhất, **81,25% accuracy / 71,17% macro-F1** trên 272 mẫu test của một signer mới; VOYA HandGCN 70,59% / 65,12%; CTR-GCN 42,28% / 27,66%. Val của cả ba đạt 100% nhưng chỉ gồm 3 chữ, nên không đại diện cho toàn bộ bảng chữ cái. [Report và ma trận nhầm lẫn](runs/compare_20261204T120055Z_alphabet_signer-disjoint_ss42_xy_s42/comparison_report.md).
+![Ma trận nhầm lẫn CTR-GCN, test signer trộn](runs/compare_newresource_alphabet_voyaonly_sample_xyz_s42_full/ctr_gcn/test_confusion_matrix.png)
 
-## Chạy
+Split này đo clip khác của **signer và phiên thu quen thuộc**, không đo signer mới. Hai lượt dùng tập test khác nhau nên không lấy chênh lệch điểm làm tác động riêng của một yếu tố. HD-GCN và CTR-GCN trên split trộn chỉ khác **một mẫu đúng**.
+
+## Chạy lại
 
 ```powershell
 cd D:\VOYA\Lab\CTR-GCN
-python run.py prepare --scope alphabet
-python audit_splits.py
-python run.py compare --scope alphabet --feature-mode xy --epochs 100 --batch-size 32 --early-stopping-patience 10 --device auto
-python web_app.py --device auto
+python -X utf8 prepare_new_resource_alphabet.py
+python -X utf8 prepare_new_resource_sample_split.py
+python -X utf8 run.py compare --scope alphabet --split-mode signer-disjoint --manifest-dir D:\VOYA\Lab\CTR-GCN\manifests\new_resource_alphabet_signer_v1 --feature-mode xyz --augmentation-profile full --epochs 80 --batch-size 32 --early-stopping-patience 15 --seed 42 --device cuda
+python -X utf8 run.py compare --scope alphabet --split-mode sample --manifest-dir D:\VOYA\Lab\CTR-GCN\manifests\new_resource_alphabet_sample_s42_v1 --feature-mode xyz --augmentation-profile full --epochs 80 --batch-size 32 --early-stopping-patience 15 --seed 42 --device cuda
+python -X utf8 web_app.py --port 8767 --device cuda
 ```
 
-Chạy đánh giá signer mới bằng manifest riêng:
-
-```powershell
-python run.py prepare --scope alphabet --split-mode signer-disjoint --split-seed 42
-python audit_splits.py --manifest-dir manifests\voya_alphabet_signer_disjoint_s42_v1
-python run.py compare --scope alphabet --split-mode signer-disjoint --split-seed 42 --feature-mode xy --epochs 100 --batch-size 32 --early-stopping-patience 10 --device auto
-```
-
-Mở `http://127.0.0.1:8765`, chọn **phiên bản huấn luyện** rồi chọn kiến trúc, cho phép camera và chờ đủ 60 frame có tay. Web liệt kê các lượt `compare_*` hoàn tất trong `runs/`; `--run-dir` chỉ đặt phiên bản được chọn ban đầu. Khởi động lại web sau khi có lượt huấn luyện mới. Điểm tin cậy hiển thị là softmax chưa được hiệu chuẩn.
+Mở [web thử camera](http://127.0.0.1:8767) để chọn phiên và kiến trúc. Dữ liệu MSL-ABC có thể thêm riêng qua `run.py prepare-msl`; hai lượt báo cáo ở trên không dùng MSL.

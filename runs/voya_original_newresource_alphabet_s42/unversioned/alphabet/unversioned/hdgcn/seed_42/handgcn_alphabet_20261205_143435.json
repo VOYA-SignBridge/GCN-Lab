@@ -1,0 +1,69 @@
+{
+  "timestamp": "20261205_143435",
+  "vocabulary_schema_version": "v2",
+  "recognition_profile": "alphabet",
+  "dataset_version": "unversioned",
+  "split_version": "unversioned",
+  "git_commit": "95c10fc27583aa9ea4f7316864b02b1bd5a93582",
+  "augmentation": {
+    "profile": "full",
+    "enabled": true,
+    "augmentation_contract_version": "v2_wrist_centered_mirror",
+    "p": 0.9,
+    "noise_std": 0.008,
+    "scale_range": [
+      0.97,
+      1.03
+    ],
+    "translation_std": 0.01,
+    "mirror_prob": 0.5,
+    "dropout_prob": 0.015,
+    "temporal_mask_prob": 0.0,
+    "temporal_jitter_prob": 0.25,
+    "max_temporal_shift": 2
+  },
+  "dataset_manifest_checksum": "005b7708dd39d1cd5fded82f8fe19e9df4e8390bacfe1c1eadb0ab67955092f4",
+  "subset": {
+    "languages": [],
+    "dialects": [],
+    "language_default": "vn",
+    "tag": "alphabet"
+  },
+  "config": {
+    "train_csv": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\voya_original_newresource_alphabet_s42\\unversioned\\alphabet\\unversioned\\hdgcn\\seed_42\\train.csv",
+    "val_csv": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\voya_original_newresource_alphabet_s42\\unversioned\\alphabet\\unversioned\\hdgcn\\seed_42\\val.csv",
+    "test_csv": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\voya_original_newresource_alphabet_s42\\unversioned\\alphabet\\unversioned\\hdgcn\\seed_42\\test.csv",
+    "batch_size": 32,
+    "epochs": 80,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "dropout": 0.3,
+    "channels": 64,
+    "levels": 3,
+    "kernel_size": 5,
+    "seed": 42,
+    "patience": 15,
+    "device": "cuda",
+    "num_workers": 0,
+    "out_dir": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\voya_original_newresource_alphabet_s42\\unversioned\\alphabet\\unversioned\\hdgcn\\seed_42"
+  },
+  "in_dim": 126,
+  "feature_dim": 126,
+  "num_classes": 30,
+  "val_best_f1": 0.6633668764222203,
+  "test": {
+    "loss": 1.5573510861396789,
+    "acc": 0.67,
+    "f1": 0.6357185799274236,
+    "scs": null,
+    "handedness": {
+      "left_only_acc": 0.6896551724137931,
+      "left_only_n": 145,
+      "right_only_acc": 0.6466666666666666,
+      "right_only_n": 150,
+      "both_acc": 0.8,
+      "both_n": 5
+    }
+  },
+  "checkpoint": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\voya_original_newresource_alphabet_s42\\unversioned\\alphabet\\unversioned\\hdgcn\\seed_42\\handgcn_alphabet_20261205_143435.pt"
+}

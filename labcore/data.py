@@ -21,6 +21,7 @@ from torch.utils.data import Dataset
 SPLITS = ("train", "val", "test")
 SHAPE = (60, 126)
 SPLIT_MODES = ("frozen", "signer-disjoint")
+LOAD_SPLIT_MODES = (*SPLIT_MODES, "sample")
 
 
 def _sha256(path: Path) -> str:
@@ -358,7 +359,7 @@ class FeatureProjection(Dataset):
         return x, y, meta
 
 
-def _verify_signer_disjoint(repo: Path, manifest_dir: Path, manifest: dict) -> None:
+def _verify_split_integrity(repo: Path, manifest_dir: Path, manifest: dict) -> None:
     identity, signer_map_sha = _signer_tools(repo)
     if manifest.get("signer_map_sha256") != signer_map_sha:
         raise ValueError("VOYA signer alias map changed since prepare; rerun prepare")
@@ -378,27 +379,31 @@ def _verify_signer_disjoint(repo: Path, manifest_dir: Path, manifest: dict) -> N
             values["feature_sha256"].add(hashes[key])
         values["sample_uid"].discard("")
         for kind, current in values.items():
+            if kind == "signer" and manifest["split_mode"] == "sample":
+                continue
             if current & seen[kind]:
-                raise ValueError(f"Signer-disjoint manifest has shared {kind} across splits")
+                raise ValueError(f"Prepared manifest has shared {kind} across splits")
             seen[kind].update(current)
 
 
-def load_voya(repo: Path, manifest_dir: Path, feature_mode: str) -> tuple[dict[str, Dataset], dict]:
+def load_voya(
+    repo: Path, manifest_dir: Path, feature_mode: str, *, augmentation_profile: str = "none",
+) -> tuple[dict[str, Dataset], dict]:
     """Load the prepared split using the production VOYA NPZSignDataset."""
     repo = repo.resolve()
     manifest_dir = manifest_dir.resolve()
     manifest = json.loads((manifest_dir / "manifest.json").read_text(encoding="utf-8"))
     if manifest.get("schema_version") != 1:
         raise ValueError("Unsupported manifest version")
-    if manifest.get("split_mode", "frozen") not in SPLIT_MODES:
+    if manifest.get("split_mode", "frozen") not in LOAD_SPLIT_MODES:
         raise ValueError("Unsupported split mode in manifest")
     for split in SPLITS:
         if _sha256(manifest_dir / f"{split}.csv") != manifest["split_sha256"][split]:
             raise ValueError(f"Prepared {split}.csv changed after audit")
     if not manifest.get("feature_sha256"):
         raise ValueError("Feature hashes absent; rerun prepare")
-    if manifest.get("split_mode") == "signer-disjoint":
-        _verify_signer_disjoint(repo, manifest_dir, manifest)
+    if manifest.get("split_mode") in ("signer-disjoint", "sample"):
+        _verify_split_integrity(repo, manifest_dir, manifest)
     dataset_root = (repo / "dataset").resolve()
     for key, expected in manifest["feature_sha256"].items():
         path = (dataset_root / key).resolve()
@@ -406,8 +411,10 @@ def load_voya(repo: Path, manifest_dir: Path, feature_mode: str) -> tuple[dict[s
             raise ValueError(f"Feature changed since audit: {key}")
     if str(repo) not in sys.path:
         sys.path.insert(0, str(repo))
+    from processed.train_utils.augmentation import build_train_augment
     from processed.train_utils.dataset_loader import NPZSignDataset
 
+    train_augment = build_train_augment(augmentation_profile)
     mapping = {item["class_uid"]: int(item["index"]) for item in manifest["labels"]}
     datasets = {}
     for split in SPLITS:
@@ -417,6 +424,7 @@ def load_voya(repo: Path, manifest_dir: Path, feature_mode: str) -> tuple[dict[s
             class_uid_to_target_idx=mapping,
             to_tensor=True,
             feature_version="v1",
+            augment_fn=train_augment if split == "train" else None,
         )
         expected = manifest["usable_rows"][split]
         if len(source) != expected:

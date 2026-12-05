@@ -24,7 +24,7 @@
 
         <div class="workspace">
           <section class="camera-card" aria-label="Camera và khung xương bàn tay">
-            <div class="card-head"><div><span class="section-kicker">CAMERA</span><h2>Góc nhìn trực tiếp</h2></div><span id="cameraPill" class="pill">Chưa bật</span></div>
+            <div class="card-head"><div><span class="section-kicker">CAMERA · <span id="cameraResolution">—</span></span><h2>Góc nhìn trực tiếp</h2></div><span id="cameraPill" class="pill">Chưa bật</span></div>
             <div class="camera-stage">
               <video id="camera" autoplay muted playsinline></video>
               <canvas id="skeleton"></canvas>
@@ -37,8 +37,8 @@
 
           <aside class="side-panel">
             <section class="panel-card model-card"><span class="section-kicker">MÔ HÌNH</span><label for="runSelect">Phiên bản huấn luyện</label><div class="select-wrap"><select id="runSelect" disabled><option>Đang tìm checkpoint...</option></select></div><label for="modelSelect">Chọn kiến trúc</label><div class="select-wrap"><select id="modelSelect" disabled><option>Đang tìm mô hình...</option></select></div><p id="modelMeta" class="model-meta">Đang nạp danh sách mô hình.</p><div class="mini-rule"></div><div class="model-details"><div><span>Tập dữ liệu</span><strong id="datasetScope">—</strong></div><div><span>Thiết bị suy luận</span><strong id="deviceName">—</strong></div></div></section>
-            <section class="panel-card result-card"><span class="section-kicker">KẾT QUẢ TRỰC TIẾP</span><div class="result-main"><div><small>Nhãn dự đoán</small><strong id="resultLabel">—</strong></div><div class="confidence"><small>Độ tin cậy</small><strong id="resultConfidence">—</strong></div></div><div class="confidence-track"><div id="confidenceFill"></div></div><p class="softmax-note">Độ tin cậy là điểm softmax của mô hình, chưa được hiệu chuẩn thành xác suất thực tế.</p><div class="mini-rule"></div><div class="top-title">TOP 3 DỰ ĐOÁN</div><div id="topPredictions" class="top-predictions"><p class="empty-copy">Đưa tay vào camera để xem kết quả.</p></div></section>
-            <section class="panel-card progress-card"><div class="progress-heading"><span class="section-kicker">CỬA SỔ DỮ LIỆU</span><strong id="frameCount">0 / 60</strong></div><div class="progress-track"><div id="frameFill"></div></div><p>Hệ thống thu 60 frame gần nhất trước khi dự đoán. Đổi mô hình sẽ bắt đầu lại cửa sổ.</p></section>
+            <section class="panel-card result-card"><span class="section-kicker">KẾT QUẢ TRỰC TIẾP</span><div class="result-main"><div><small>Nhãn dự đoán</small><strong id="resultLabel">—</strong></div><div class="confidence"><small>Độ tin cậy</small><strong id="resultConfidence">—</strong></div></div><div class="confidence-track"><div id="confidenceFill"></div></div><p class="softmax-note">Nhãn lớn chỉ hiện khi điểm softmax vượt 85%; top 3 vẫn hiện khi điểm thấp để xem các nhãn mô hình đang cân nhắc. Điểm softmax chưa được hiệu chuẩn thành xác suất thực tế.</p><div class="mini-rule"></div><div class="top-title">TOP 3 DỰ ĐOÁN</div><div id="topPredictions" class="top-predictions"><p class="empty-copy">Đưa tay vào camera để xem kết quả.</p></div></section>
+            <section class="panel-card progress-card"><div class="progress-heading"><span class="section-kicker">CỬA SỔ DỮ LIỆU</span><strong id="frameCount">0 / 60</strong></div><div class="progress-track"><div id="frameFill"></div></div><p>Chỉ nhận một tay cho bảng chữ cái. Đổi tay hoặc mô hình sẽ thu lại 60 frame; khi thấy hai tay, hệ thống chờ bạn đưa một tay ra khỏi khung hình.</p></section>
           </aside>
         </div>
         <p id="errorMessage" class="error-message" role="alert" hidden></p>

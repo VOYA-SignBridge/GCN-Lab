@@ -1,0 +1,98 @@
+{
+  "scope": "alphabet",
+  "feature_mode": "xyz",
+  "split_mode": "signer-disjoint",
+  "split_seed": 42,
+  "augmentation": {
+    "profile": "full",
+    "enabled": true,
+    "augmentation_contract_version": "v2_wrist_centered_mirror",
+    "p": 0.9,
+    "noise_std": 0.008,
+    "scale_range": [
+      0.97,
+      1.03
+    ],
+    "translation_std": 0.01,
+    "mirror_prob": 0.5,
+    "dropout_prob": 0.015,
+    "temporal_mask_prob": 0.0,
+    "temporal_jitter_prob": 0.25,
+    "max_temporal_shift": 2
+  },
+  "classes_with_val_support": 3,
+  "classes_with_test_support": 21,
+  "seed": 42,
+  "epochs": 100,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "early_stopping_patience": 10,
+  "early_stopping_min_delta": 0.0,
+  "base_width": 16,
+  "runs": [
+    {
+      "model": "voya_handgcn",
+      "device": "cuda",
+      "parameters": 130071,
+      "best_epoch": 33,
+      "epochs_trained": 43,
+      "early_stopped": true,
+      "validation_accuracy": 1.0,
+      "validation_macro_f1_supported": 1.0,
+      "test_accuracy": 0.6801470588235294,
+      "test_macro_f1_supported": 0.6227222586392984,
+      "test_confusion_matrix_png": "voya_handgcn/test_confusion_matrix.png",
+      "test_confusion_counts_csv": "voya_handgcn/test_confusion_counts.csv",
+      "run_dir": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\compare_20261205T065226Z_alphabet_signer-disjoint_ss42_xyz_s42_aug-full_msl-60024206\\voya_handgcn"
+    },
+    {
+      "model": "hd_gcn",
+      "device": "cuda",
+      "parameters": 298102,
+      "best_epoch": 11,
+      "epochs_trained": 21,
+      "early_stopped": true,
+      "validation_accuracy": 1.0,
+      "validation_macro_f1_supported": 1.0,
+      "test_accuracy": 0.7205882352941176,
+      "test_macro_f1_supported": 0.6302003046640033,
+      "test_confusion_matrix_png": "hd_gcn/test_confusion_matrix.png",
+      "test_confusion_counts_csv": "hd_gcn/test_confusion_counts.csv",
+      "run_dir": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\compare_20261205T065226Z_alphabet_signer-disjoint_ss42_xyz_s42_aug-full_msl-60024206\\hd_gcn"
+    },
+    {
+      "model": "ctr_gcn",
+      "device": "cuda",
+      "parameters": 155348,
+      "best_epoch": 14,
+      "epochs_trained": 24,
+      "early_stopped": true,
+      "validation_accuracy": 1.0,
+      "validation_macro_f1_supported": 1.0,
+      "test_accuracy": 0.7941176470588235,
+      "test_macro_f1_supported": 0.7266770658983608,
+      "test_confusion_matrix_png": "ctr_gcn/test_confusion_matrix.png",
+      "test_confusion_counts_csv": "ctr_gcn/test_confusion_counts.csv",
+      "run_dir": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\compare_20261205T065226Z_alphabet_signer-disjoint_ss42_xyz_s42_aug-full_msl-60024206\\ctr_gcn"
+    }
+  ],
+  "device": "cuda",
+  "lab_source_sha256": "e270dda667d9ab94af18db0a9cba69b65a330d3e5cfcd8338e2019684dc0c209",
+  "external_train": {
+    "source": "MSL-ABC static train",
+    "manifest": "D:\\VOYA\\Lab\\dataset\\MSL-ABC\\processed_voya60\\manifest.json",
+    "manifest_sha256": "60024206e2219c86187dcafd72830118174b4cfa7b84f2d6f121920b3e9984a7",
+    "samples": 371,
+    "labels": [
+      "B",
+      "C",
+      "I",
+      "L",
+      "O",
+      "U",
+      "V"
+    ],
+    "citation": "https://doi.org/10.5281/zenodo.10067509",
+    "license": "CC-BY-4.0"
+  }
+}

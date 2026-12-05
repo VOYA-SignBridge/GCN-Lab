@@ -1,6 +1,7 @@
-"""Prepare, verify, and train VOYA-only skeleton experiments in this Lab.
+"""Prepare, verify, and train VOYA skeleton experiments with optional MSL train clips.
 
-Run `python run.py --help`. No dataset files are copied into the Lab.
+Run `python run.py --help`. Original datasets remain untouched; converted MSL
+features are written separately under Lab/dataset/MSL-ABC.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch import nn
-from torch.utils.data import DataLoader
+from torch.utils.data import ConcatDataset, DataLoader
 
 from labcore.data import load_voya, prepare_voya
 from labcore.models import MODEL_NAMES, build_model
@@ -31,6 +32,8 @@ MODELS = MODEL_NAMES
 def manifest_path(scope: str, split_mode: str = "frozen", split_seed: int = 42) -> Path:
     if split_mode == "frozen":
         return LAB_ROOT / "manifests" / f"voya_{scope}_v1"
+    if split_mode == "sample":
+        return LAB_ROOT / "manifests" / f"new_resource_{scope}_sample_s{split_seed}_v1"
     return LAB_ROOT / "manifests" / f"voya_{scope}_signer_disjoint_s{split_seed}_v1"
 
 
@@ -175,7 +178,28 @@ def _load(args):
     repo = Path(args.voya_root).resolve()
     if str(repo) not in sys.path:
         sys.path.insert(0, str(repo))
-    datasets, manifest = load_voya(repo, directory, args.feature_mode)
+    datasets, manifest = load_voya(
+        repo, directory, args.feature_mode, augmentation_profile=args.augmentation_profile,
+    )
+    if args.msl_manifest:
+        if args.scope != "alphabet":
+            raise ValueError("MSL letters can only be added to alphabet experiments")
+        from labcore.msl import load_msl_train
+        msl_path = Path(args.msl_manifest).resolve()
+        msl_dataset = load_msl_train(msl_path, manifest["labels"], args.feature_mode,
+                                     args.augmentation_profile)
+        datasets["train"] = ConcatDataset((datasets["train"], msl_dataset))
+        manifest = dict(manifest)
+        manifest["external_train"] = {
+            "source": "MSL-ABC static train",
+            "manifest": str(msl_path),
+            "manifest_sha256": hashlib.sha256(msl_path.read_bytes()).hexdigest(),
+            "samples": len(msl_dataset),
+            "labels": list(msl_dataset.source.manifest["labels"]),
+            "citation": msl_dataset.source.manifest["citation"],
+            "license": msl_dataset.source.manifest["license"],
+        }
+        print(f"Added {len(msl_dataset)} MSL clips to train only; VOYA val/test unchanged.", flush=True)
     if any(len(datasets[split]) == 0 for split in ("train", "val", "test")):
         raise ValueError("The prepared train/val/test splits must all contain samples")
     if manifest.get("split_mode") == "signer-disjoint":
@@ -213,12 +237,40 @@ def command_prepare(args) -> None:
     }, ensure_ascii=False, indent=2))
 
 
+def command_prepare_msl(args) -> None:
+    from labcore.msl import DEFAULT_OUTPUT, DEFAULT_SOURCE, prepare_msl
+
+    repo = Path(args.voya_root).resolve()
+    if str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    result = prepare_msl(
+        source=args.source or DEFAULT_SOURCE,
+        output=args.output or DEFAULT_OUTPUT,
+        hand_model=args.hand_model or repo / "processed" / "realtime" / "assets" / "hand_landmarker.task",
+        min_detected=args.min_detected_frames,
+        takes_per_signer_group=args.takes_per_signer_group,
+        max_per_label=args.max_per_label,
+    )
+    output = Path(args.output or DEFAULT_OUTPUT).resolve()
+    print(json.dumps({"manifest": str(output / "manifest.json"),
+                      "accepted": len(result["clips"]), "rejected": len(result["rejected"]),
+                      "counts_by_label": result["counts_by_label"],
+                      "MSL_test_signers_excluded": len(result["excluded_test_signers"])},
+                     ensure_ascii=False, indent=2))
+
+
 def command_smoke(args) -> None:
     datasets, manifest, _ = _load(args)
     _seed(args.seed)
     device = _device(args.device)
     batch = next(iter(_loader(datasets["train"], batch_size=2, shuffle=False, seed=args.seed)))
     x, y, _ = batch
+    source_samples = ["VOYA", "VOYA"]
+    if args.msl_manifest:
+        msl_x, msl_y, _ = datasets["train"][-1]
+        x = torch.stack((x[0], msl_x))
+        y = torch.stack((y[0], msl_y))
+        source_samples = ["VOYA", "MSL"]
     x, y = x.to(device), y.to(device)
     input_dim = x.shape[-1]
     results = {}
@@ -236,13 +288,18 @@ def command_smoke(args) -> None:
             "loss": float(loss.detach().cpu()),
             "parameters": sum(p.numel() for p in model.parameters()),
         }
-    print(json.dumps({"device": str(device), "base_width": args.base_width, "models": results}, indent=2))
+    print(json.dumps({"device": str(device), "base_width": args.base_width,
+                      "feature_mode": args.feature_mode, "source_samples": source_samples,
+                      "z_nonzero": int(torch.count_nonzero(x[..., 2::3])) if args.feature_mode == "xyz" else None,
+                      "models": results}, indent=2))
 
 
 def command_train(args) -> dict:
     from labcore.reporting import export_test_report
 
     datasets, manifest, directory = _load(args)
+    from processed.train_utils.augmentation import augment_config_dict
+    augmentation = augment_config_dict(args.augmentation_profile)
     _seed(args.seed)
     device = _device(args.device)
     device_name = torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU"
@@ -254,8 +311,10 @@ def command_train(args) -> dict:
     test_loader = _loader(datasets["test"], batch_size=args.batch_size, shuffle=False, seed=args.seed)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-4)
     split_tag = "" if manifest.get("split_mode", "frozen") == "frozen" else f"_{manifest['split_mode']}_ss{manifest['split_seed']}"
+    aug_tag = "" if args.augmentation_profile == "none" else f"_aug-{args.augmentation_profile}"
+    msl_tag = f"_msl-{manifest['external_train']['manifest_sha256'][:8]}" if manifest.get("external_train") else ""
     run_dir = Path(args.out_dir) if args.out_dir else LAB_ROOT / "runs" / (
-        f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{args.model}_{args.scope}{split_tag}_{args.feature_mode}_s{args.seed}"
+        f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{args.model}_{args.scope}{split_tag}_{args.feature_mode}_s{args.seed}{aug_tag}{msl_tag}"
     )
     run_dir.mkdir(parents=True, exist_ok=False)
     stopper = EarlyStopper(args.early_stopping_patience, args.early_stopping_min_delta)
@@ -295,10 +354,13 @@ def command_train(args) -> dict:
                 "model_config": model.get_config(),
                 "state_dict": model.state_dict(),
                 "feature_mode": args.feature_mode,
+                "normalization_version": "hands126_v1",
                 "split_mode": manifest.get("split_mode", "frozen"),
                 "split_seed": manifest.get("split_seed"),
+                "augmentation": augmentation,
                 "labels": manifest["labels"],
                 "source_manifest": str(directory / "manifest.json"),
+                "external_train": manifest.get("external_train"),
                 "source_split_sha256": manifest["source_split_sha256"],
                 "prepared_split_sha256": manifest["split_sha256"],
                 "repo_commit": manifest["repo_commit"],
@@ -322,6 +384,7 @@ def command_train(args) -> dict:
         "scope": args.scope,
         "split_mode": manifest.get("split_mode", "frozen"),
         "split_seed": manifest.get("split_seed"),
+        "augmentation": augmentation,
         "classes_with_val_support": validation["classes_with_support"],
         "classes_with_test_support": test["classes_with_support"],
         "device": str(device),
@@ -348,6 +411,7 @@ def command_train(args) -> dict:
         "lab_source_sha256": _lab_source_sha256(),
         "source_split_sha256": manifest["source_split_sha256"],
         "prepared_split_sha256": manifest["split_sha256"],
+        "external_train": manifest.get("external_train"),
     }
     report["artifacts"] = export_test_report(run_dir, report)
     (run_dir / "metrics.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -362,8 +426,10 @@ def command_compare(args) -> None:
     from labcore.reporting import write_comparison_report
 
     split_tag = "" if args.split_mode == "frozen" else f"_{args.split_mode}_ss{args.split_seed}"
+    aug_tag = "" if args.augmentation_profile == "none" else f"_aug-{args.augmentation_profile}"
+    msl_tag = f"_msl-{hashlib.sha256(Path(args.msl_manifest).read_bytes()).hexdigest()[:8]}" if args.msl_manifest else ""
     suite = Path(args.out_dir) if args.out_dir else LAB_ROOT / "runs" / (
-        f"compare_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{args.scope}{split_tag}_{args.feature_mode}_s{args.seed}"
+        f"compare_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{args.scope}{split_tag}_{args.feature_mode}_s{args.seed}{aug_tag}{msl_tag}"
     )
     suite.mkdir(parents=True, exist_ok=False)
     rows = []
@@ -390,6 +456,7 @@ def command_compare(args) -> None:
     summary = {
         "scope": args.scope, "feature_mode": args.feature_mode,
         "split_mode": report["split_mode"], "split_seed": report["split_seed"],
+        "augmentation": report["augmentation"],
         "classes_with_val_support": report["classes_with_val_support"],
         "classes_with_test_support": report["classes_with_test_support"],
         "seed": args.seed, "epochs": args.epochs,
@@ -399,6 +466,7 @@ def command_compare(args) -> None:
         "base_width": args.base_width, "runs": rows,
         "device": rows[0]["device"],
         "lab_source_sha256": _lab_source_sha256(),
+        "external_train": report.get("external_train"),
     }
     (suite / "comparison.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     markdown_report = write_comparison_report(suite, summary)
@@ -418,13 +486,26 @@ def main() -> None:
     prepare.add_argument("--split-seed", type=int, default=42)
     prepare.add_argument("--output", type=Path)
     prepare.set_defaults(function=command_prepare)
+    prepare_msl = subparsers.add_parser("prepare-msl", help="Convert MSL-ABC train JPG recordings to 60-frame skeleton clips")
+    prepare_msl.add_argument("--source", type=Path, help="MSL-ABC root containing the extracted MSL-ABC folder")
+    prepare_msl.add_argument("--output", type=Path, help="Directory for generated features and manifest")
+    prepare_msl.add_argument("--hand-model", type=Path, help="MediaPipe hand_landmarker.task path")
+    prepare_msl.add_argument("--min-detected-frames", type=int, default=48)
+    prepare_msl.add_argument("--takes-per-signer-group", type=int, default=1)
+    prepare_msl.add_argument("--max-per-label", type=int, default=0,
+                             help="0 uses all selected recordings; a small value is useful for a smoke run")
+    prepare_msl.set_defaults(function=command_prepare_msl)
     for command in ("smoke", "train", "compare"):
         sub = subparsers.add_parser(command)
         sub.add_argument("--scope", choices=("all", "alphabet"), default="all")
-        sub.add_argument("--split-mode", choices=("frozen", "signer-disjoint"), default="frozen")
+        sub.add_argument("--split-mode", choices=("frozen", "signer-disjoint", "sample"), default="frozen")
         sub.add_argument("--split-seed", type=int, default=42)
         sub.add_argument("--manifest-dir", type=Path)
-        sub.add_argument("--feature-mode", choices=("xy", "xyz"), default="xy")
+        sub.add_argument("--msl-manifest", type=Path,
+                         help="Prepared MSL-ABC clips added to train only; VOYA val/test remain unchanged")
+        sub.add_argument("--feature-mode", choices=("xy", "xyz"), default="xyz")
+        sub.add_argument("--augmentation-profile", choices=("none", "spatial", "temporal", "full"),
+                         default="none", help="VOYA train-time augmentation; val/test remain unchanged")
         sub.add_argument("--seed", type=int, default=42)
         sub.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
         sub.add_argument("--base-width", type=int, default=16,
@@ -446,7 +527,7 @@ def main() -> None:
     args = parser.parse_args()
     if getattr(args, "epochs", 1) < 1 or getattr(args, "batch_size", 1) < 1:
         parser.error("epochs and batch-size must be positive")
-    if args.command != "prepare" and (args.base_width < 16 or args.base_width % 4):
+    if args.command in ("smoke", "train", "compare") and (args.base_width < 16 or args.base_width % 4):
         parser.error("base-width must be at least 16 and divisible by four")
     if args.command in ("train", "compare") and (
         args.early_stopping_patience < 0

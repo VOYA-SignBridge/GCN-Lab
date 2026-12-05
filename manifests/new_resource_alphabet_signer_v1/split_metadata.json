@@ -1,0 +1,42 @@
+{
+  "source": "Lab/new_resource CSV export",
+  "source_sha256": {
+    "labels_csv": "e5578710ca81ea93766edc16c1911c64e2ed713fc9a9093a06bc130786befae0",
+    "samples_csv": "3ebc0e0a4836348c2998bb2d131692aefde37c6bfc0b83e0334431d222b6418c"
+  },
+  "dataset_manifest_checksum": "005b7708dd39d1cd5fded82f8fe19e9df4e8390bacfe1c1eadb0ab67955092f4",
+  "split_mode": "signer-disjoint",
+  "val_signer": "S002",
+  "test_signer": "S004",
+  "rows": {
+    "train": 1839,
+    "val": 443,
+    "test": 300
+  },
+  "signers": {
+    "train": [
+      "S001",
+      "S005",
+      "S014",
+      "S015",
+      "S016",
+      "S017"
+    ],
+    "val": [
+      "S002"
+    ],
+    "test": [
+      "S004"
+    ]
+  },
+  "classes": {
+    "train": 30,
+    "val": 29,
+    "test": 30
+  },
+  "excluded": {
+    "not_approved": 454,
+    "duplicate_sequence": 36,
+    "flagged": 2
+  }
+}

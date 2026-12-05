@@ -1,0 +1,49 @@
+{
+  "manifest_dir": "D:\\VOYA\\Lab\\CTR-GCN\\manifests\\new_resource_alphabet_sample_s42_v1",
+  "split_mode": "sample",
+  "signer_map_matches_prepare": true,
+  "split_counts": {
+    "train": {
+      "rows": 1806,
+      "classes": 30,
+      "signers": 8
+    },
+    "val": {
+      "rows": 385,
+      "classes": 30,
+      "signers": 8
+    },
+    "test": {
+      "rows": 391,
+      "classes": 30,
+      "signers": 7
+    }
+  },
+  "pairwise_overlap": {
+    "train_val": {
+      "shared_signer": 8,
+      "shared_signer_session": 31,
+      "shared_sample_uid": 0,
+      "shared_storage_key": 0,
+      "shared_feature_sha256": 0
+    },
+    "train_test": {
+      "shared_signer": 7,
+      "shared_signer_session": 31,
+      "shared_sample_uid": 0,
+      "shared_storage_key": 0,
+      "shared_feature_sha256": 0
+    },
+    "val_test": {
+      "shared_signer": 7,
+      "shared_signer_session": 27,
+      "shared_sample_uid": 0,
+      "shared_storage_key": 0,
+      "shared_feature_sha256": 0
+    }
+  },
+  "signer_disjoint": false,
+  "exact_sample_disjoint": true,
+  "test_rows_with_session_id": 310,
+  "test_rows_same_session_as_train": 310
+}

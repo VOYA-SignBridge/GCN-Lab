@@ -1,0 +1,212 @@
+{
+  "0": {
+    "label_key": "vn/alphabet/o",
+    "label_slug": "o",
+    "label_original": "O",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "1": {
+    "label_key": "vn/alphabet/h",
+    "label_slug": "h",
+    "label_original": "H",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "2": {
+    "label_key": "vn/alphabet/u",
+    "label_slug": "u",
+    "label_original": "U",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "3": {
+    "label_key": "vn/alphabet/a",
+    "label_slug": "a",
+    "label_original": "A",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "4": {
+    "label_key": "vn/alphabet/b",
+    "label_slug": "b",
+    "label_original": "B",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "5": {
+    "label_key": "vn/alphabet/k",
+    "label_slug": "k",
+    "label_original": "K",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "6": {
+    "label_key": "vn/alphabet/aw",
+    "label_slug": "aw",
+    "label_original": "Ă",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "7": {
+    "label_key": "vn/alphabet/ow",
+    "label_slug": "ow",
+    "label_original": "Ơ",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "8": {
+    "label_key": "vn/alphabet/l",
+    "label_slug": "l",
+    "label_original": "L",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "9": {
+    "label_key": "vn/alphabet/z",
+    "label_slug": "z",
+    "label_original": "Z",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "10": {
+    "label_key": "vn/alphabet/e",
+    "label_slug": "e",
+    "label_original": "E",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "11": {
+    "label_key": "vn/alphabet/t",
+    "label_slug": "t",
+    "label_original": "T",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "12": {
+    "label_key": "vn/alphabet/x",
+    "label_slug": "x",
+    "label_original": "X",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "13": {
+    "label_key": "vn/alphabet/y",
+    "label_slug": "y",
+    "label_original": "Y",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "14": {
+    "label_key": "vn/alphabet/aa",
+    "label_slug": "aa",
+    "label_original": "Â",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "15": {
+    "label_key": "vn/alphabet/ee",
+    "label_slug": "ee",
+    "label_original": "Ê",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "16": {
+    "label_key": "vn/alphabet/q",
+    "label_slug": "q",
+    "label_original": "Q",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "17": {
+    "label_key": "vn/alphabet/d",
+    "label_slug": "d",
+    "label_original": "D",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "18": {
+    "label_key": "vn/alphabet/v",
+    "label_slug": "v",
+    "label_original": "V",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "19": {
+    "label_key": "vn/alphabet/n",
+    "label_slug": "n",
+    "label_original": "N",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "20": {
+    "label_key": "vn/alphabet/dd",
+    "label_slug": "dd",
+    "label_original": "Đ",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "21": {
+    "label_key": "vn/alphabet/p",
+    "label_slug": "p",
+    "label_original": "P",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "22": {
+    "label_key": "vn/alphabet/m",
+    "label_slug": "m",
+    "label_original": "M",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "23": {
+    "label_key": "vn/alphabet/g",
+    "label_slug": "g",
+    "label_original": "G",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "24": {
+    "label_key": "vn/alphabet/uw",
+    "label_slug": "uw",
+    "label_original": "Ư",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "25": {
+    "label_key": "vn/alphabet/r",
+    "label_slug": "r",
+    "label_original": "R",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "26": {
+    "label_key": "vn/alphabet/s",
+    "label_slug": "s",
+    "label_original": "S",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "27": {
+    "label_key": "vn/alphabet/i",
+    "label_slug": "i",
+    "label_original": "I",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "28": {
+    "label_key": "vn/alphabet/c",
+    "label_slug": "c",
+    "label_original": "C",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  },
+  "29": {
+    "label_key": "vn/alphabet/oo",
+    "label_slug": "oo",
+    "label_original": "Ô",
+    "language": "vn",
+    "dialect": "bang-chu-cai"
+  }
+}
