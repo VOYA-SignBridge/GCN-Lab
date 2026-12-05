@@ -1,0 +1,18 @@
+{
+  "mixed": {
+    "best_epoch": 61,
+    "test_accuracy": 0.9769820971867008,
+    "test_macro_f1_supported": 0.9759147990630656,
+    "val_classes_with_support": 30,
+    "test_classes_with_support": 30,
+    "source_run": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\compare_newresource_alphabet_voyaonly_sample_xyz_s42_full"
+  },
+  "signer_disjoint": {
+    "best_epoch": 35,
+    "test_accuracy": 0.85,
+    "test_macro_f1_supported": 0.8286859040329674,
+    "val_classes_with_support": 29,
+    "test_classes_with_support": 30,
+    "source_run": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\compare_newresource_alphabet_voyaonly_signer_xyz_s42_full"
+  }
+}

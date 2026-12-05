@@ -1,4 +1,4 @@
-"""Prepare, verify, and train VOYA skeleton experiments with optional MSL train clips.
+"""Prepare, verify, and train VOYA or Multi-VSL skeleton experiments.
 
 Run `python run.py --help`. Original datasets remain untouched; converted MSL
 features are written separately under Lab/dataset/MSL-ABC.
@@ -178,9 +178,25 @@ def _load(args):
     repo = Path(args.voya_root).resolve()
     if str(repo) not in sys.path:
         sys.path.insert(0, str(repo))
-    datasets, manifest = load_voya(
-        repo, directory, args.feature_mode, augmentation_profile=args.augmentation_profile,
-    )
+    if args.scope in {"multivsl", "visign"}:
+        if args.msl_manifest:
+            raise ValueError("MSL alphabet clips cannot be added to word classes")
+        from labcore.multivsl import load_multivsl
+
+        datasets, manifest = load_multivsl(directory, args.feature_mode,
+                                           args.augmentation_profile, repo)
+        expected_source = ("Multi-VSL frontal video" if args.scope == "multivsl"
+                           else "ViSignLanguage-Video train")
+        if manifest["source"] != expected_source:
+            raise ValueError(f"Requested scope {args.scope}, manifest uses {manifest['source']}")
+        if args.split_mode != manifest["split_mode"]:
+            raise ValueError(f"Requested split-mode {args.split_mode}, manifest uses {manifest['split_mode']}")
+        if args.split_seed != manifest["split_seed"]:
+            raise ValueError(f"Requested split-seed {args.split_seed}, manifest uses {manifest['split_seed']}")
+    else:
+        datasets, manifest = load_voya(
+            repo, directory, args.feature_mode, augmentation_profile=args.augmentation_profile,
+        )
     if args.msl_manifest:
         if args.scope != "alphabet":
             raise ValueError("MSL letters can only be added to alphabet experiments")
@@ -265,7 +281,7 @@ def command_smoke(args) -> None:
     device = _device(args.device)
     batch = next(iter(_loader(datasets["train"], batch_size=2, shuffle=False, seed=args.seed)))
     x, y, _ = batch
-    source_samples = ["VOYA", "VOYA"]
+    source_samples = [{"multivsl": "Multi-VSL", "visign": "ViSign"}.get(args.scope, "VOYA")] * 2
     if args.msl_manifest:
         msl_x, msl_y, _ = datasets["train"][-1]
         x = torch.stack((x[0], msl_x))
@@ -497,7 +513,7 @@ def main() -> None:
     prepare_msl.set_defaults(function=command_prepare_msl)
     for command in ("smoke", "train", "compare"):
         sub = subparsers.add_parser(command)
-        sub.add_argument("--scope", choices=("all", "alphabet"), default="all")
+        sub.add_argument("--scope", choices=("all", "alphabet", "multivsl", "visign"), default="all")
         sub.add_argument("--split-mode", choices=("frozen", "signer-disjoint", "sample"), default="frozen")
         sub.add_argument("--split-seed", type=int, default=42)
         sub.add_argument("--manifest-dir", type=Path)

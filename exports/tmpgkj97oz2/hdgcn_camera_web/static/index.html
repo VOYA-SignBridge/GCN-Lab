@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c1825" />
+    <title>VOYA Lab · Kiểm thử mô hình</title>
+    <link rel="stylesheet" href="/static/app.css" />
+    <script src="/vendor/hands.js" defer></script>
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">V</span><div><strong>VOYA <em>Lab</em></strong><small>KIỂM THỬ NHẬN DIỆN</small></div></div>
+        <span class="local-tag"><span></span> Chạy cục bộ</span>
+      </header>
+
+      <main>
+        <div class="intro">
+          <div><p class="eyebrow">LIVE MODEL PREVIEW</p><h1>Thử nhận diện<br/><span>ký hiệu bằng camera</span></h1><p class="intro-copy">Chọn mô hình, bật camera và đưa tay vào khung hình. MediaPipe vẽ khung xương; kết quả lấy từ checkpoint đã huấn luyện.</p></div>
+          <div class="intro-stat"><span>60</span><small>frame / cửa sổ suy luận</small></div>
+        </div>
+
+        <div class="workspace">
+          <section class="camera-card" aria-label="Camera và khung xương bàn tay">
+            <div class="card-head"><div><span class="section-kicker">CAMERA · <span id="cameraResolution">—</span></span><h2>Góc nhìn trực tiếp</h2></div><span id="cameraPill" class="pill">Chưa bật</span></div>
+            <div class="camera-stage">
+              <video id="camera" autoplay muted playsinline></video>
+              <canvas id="skeleton"></canvas>
+              <div id="cameraPlaceholder" class="camera-placeholder"><div class="camera-icon"><span></span></div><strong>Camera đang tắt</strong><p>Nhấn “Bật camera” để bắt đầu thử mô hình.</p></div>
+              <div id="predictionOverlay" class="prediction-overlay" hidden><span>NHẬN DIỆN</span><strong id="overlayLabel">—</strong><small id="overlayConfidence">—</small></div>
+              <div class="corner corner-tl"></div><div class="corner corner-tr"></div><div class="corner corner-bl"></div><div class="corner corner-br"></div>
+            </div>
+            <div class="camera-footer"><div class="capture-state"><span id="statusDot" class="status-dot"></span><span id="statusText" role="status">Sẵn sàng bật camera</span></div><button id="cameraButton" class="primary-button" type="button">Bật camera</button></div>
+          </section>
+
+          <aside class="side-panel">
+            <section class="panel-card model-card"><span class="section-kicker">MÔ HÌNH</span><label for="runSelect">Phiên bản huấn luyện</label><div class="select-wrap"><select id="runSelect" disabled><option>Đang tìm checkpoint...</option></select></div><label for="modelSelect">Chọn kiến trúc</label><div class="select-wrap"><select id="modelSelect" disabled><option>Đang tìm mô hình...</option></select></div><p id="modelMeta" class="model-meta">Đang nạp danh sách mô hình.</p><div class="mini-rule"></div><div class="model-details"><div><span>Tập dữ liệu</span><strong id="datasetScope">—</strong></div><div><span>Thiết bị suy luận</span><strong id="deviceName">—</strong></div></div></section>
+            <section class="panel-card result-card"><span class="section-kicker">KẾT QUẢ TRỰC TIẾP</span><div class="result-main"><div><small>Nhãn dự đoán</small><strong id="resultLabel">—</strong></div><div class="confidence"><small>Độ tin cậy</small><strong id="resultConfidence">—</strong></div></div><div class="confidence-track"><div id="confidenceFill"></div></div><p class="softmax-note">Nhãn lớn chỉ hiện khi điểm softmax vượt 85%; top 3 vẫn hiện khi điểm thấp để xem các nhãn mô hình đang cân nhắc. Điểm softmax chưa được hiệu chuẩn thành xác suất thực tế.</p><div class="mini-rule"></div><div class="top-title">TOP 3 DỰ ĐOÁN</div><div id="topPredictions" class="top-predictions"><p class="empty-copy">Đưa tay vào camera để xem kết quả.</p></div></section>
+            <section class="panel-card progress-card"><div class="progress-heading"><span class="section-kicker">CỬA SỔ DỮ LIỆU</span><strong id="frameCount">0 / 60</strong></div><div class="progress-track"><div id="frameFill"></div></div><p>Chỉ nhận một tay cho bảng chữ cái. Đổi tay hoặc mô hình sẽ thu lại 60 frame; khi thấy hai tay, hệ thống chờ bạn đưa một tay ra khỏi khung hình.</p></section>
+          </aside>
+        </div>
+        <p id="errorMessage" class="error-message" role="alert" hidden></p>
+      </main>
+      <footer>VOYA Lab · MediaPipe Hands · 42 landmark hai tay · Chỉ dùng để thử nghiệm cục bộ</footer>
+    </div>
+  </body>
+</html>

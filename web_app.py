@@ -94,6 +94,10 @@ def run_title(suite: Path, comparison: dict) -> str:
     local_time = datetime.strptime(match.group(1), "%Y%m%dT%H%M%SZ").replace(
         tzinfo=timezone.utc
     ).astimezone(timezone(timedelta(hours=7)))
+    if comparison.get("scope") == "visign":
+        return f"{local_time:%d/%m/%Y %H:%M} · ViSign từ vựng · xyz · aug {comparison.get('augmentation', {}).get('profile', 'none')}"
+    if comparison.get("scope") == "multivsl":
+        return f"{local_time:%d/%m/%Y %H:%M} · Multi-VSL từ vựng · {comparison.get('feature_mode', '?')}"
     split = {"signer-disjoint": "signer riêng", "sample": "signer trộn"}.get(
         comparison.get("split_mode"), "split cũ")
     augment = comparison.get("augmentation", {}).get("profile", "none")
@@ -144,6 +148,7 @@ class Predictor:
         run = {
             "id": run_id,
             "title": run_title(suite, comparison),
+            "scope": comparison.get("scope"),
             "split_mode": split_mode,
             "feature_mode": comparison.get("feature_mode"),
             "augmentation_profile": comparison.get("augmentation", {}).get("profile", "none"),
@@ -178,6 +183,7 @@ class Predictor:
                 "run_id": run_id,
                 "architecture": name,
                 "title": MODEL_TITLES[name],
+                "scope": comparison.get("scope"),
                 "feature_mode": feature_mode,
                 "split_mode": split_mode,
                 "augmentation_profile": run["augmentation_profile"],

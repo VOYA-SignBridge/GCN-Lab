@@ -1,0 +1,82 @@
+{
+  "scope": "visign",
+  "feature_mode": "xyz",
+  "split_mode": "sample",
+  "split_seed": 42,
+  "augmentation": {
+    "profile": "full",
+    "enabled": true,
+    "augmentation_contract_version": "v2_wrist_centered_mirror",
+    "p": 0.9,
+    "noise_std": 0.008,
+    "scale_range": [
+      0.97,
+      1.03
+    ],
+    "translation_std": 0.01,
+    "mirror_prob": 0.5,
+    "dropout_prob": 0.015,
+    "temporal_mask_prob": 0.0,
+    "temporal_jitter_prob": 0.25,
+    "max_temporal_shift": 2
+  },
+  "classes_with_val_support": 99,
+  "classes_with_test_support": 99,
+  "seed": 42,
+  "epochs": 100,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "early_stopping_patience": 15,
+  "early_stopping_min_delta": 0.0,
+  "base_width": 16,
+  "runs": [
+    {
+      "model": "voya_handgcn",
+      "device": "cuda",
+      "parameters": 135076,
+      "best_epoch": 81,
+      "epochs_trained": 96,
+      "early_stopped": true,
+      "validation_accuracy": 0.7699115044247787,
+      "validation_macro_f1_supported": 0.6709257072893436,
+      "test_accuracy": 0.7079646017699115,
+      "test_macro_f1_supported": 0.6063572230238897,
+      "test_confusion_matrix_png": "voya_handgcn/test_confusion_matrix.png",
+      "test_confusion_counts_csv": "voya_handgcn/test_confusion_counts.csv",
+      "run_dir": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\compare_20261205T144852Z_visign_sample_ss42_xyz_s42_aug-full\\voya_handgcn"
+    },
+    {
+      "model": "hd_gcn",
+      "device": "cuda",
+      "parameters": 303107,
+      "best_epoch": 82,
+      "epochs_trained": 97,
+      "early_stopped": true,
+      "validation_accuracy": 0.8805309734513275,
+      "validation_macro_f1_supported": 0.8002084335417669,
+      "test_accuracy": 0.8539823008849557,
+      "test_macro_f1_supported": 0.768550585217252,
+      "test_confusion_matrix_png": "hd_gcn/test_confusion_matrix.png",
+      "test_confusion_counts_csv": "hd_gcn/test_confusion_counts.csv",
+      "run_dir": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\compare_20261205T144852Z_visign_sample_ss42_xyz_s42_aug-full\\hd_gcn"
+    },
+    {
+      "model": "ctr_gcn",
+      "device": "cuda",
+      "parameters": 160353,
+      "best_epoch": 100,
+      "epochs_trained": 100,
+      "early_stopped": false,
+      "validation_accuracy": 0.8805309734513275,
+      "validation_macro_f1_supported": 0.8135000801667468,
+      "test_accuracy": 0.8805309734513275,
+      "test_macro_f1_supported": 0.8117764951098285,
+      "test_confusion_matrix_png": "ctr_gcn/test_confusion_matrix.png",
+      "test_confusion_counts_csv": "ctr_gcn/test_confusion_counts.csv",
+      "run_dir": "D:\\VOYA\\Lab\\CTR-GCN\\runs\\compare_20261205T144852Z_visign_sample_ss42_xyz_s42_aug-full\\ctr_gcn"
+    }
+  ],
+  "device": "cuda",
+  "lab_source_sha256": "447828b57e10f3fb5fe9a418ecfc553c5f8f58ed13c70024fbb14ecdc630b574",
+  "external_train": null
+}

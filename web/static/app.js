@@ -2,6 +2,9 @@
 
 const FRAME_COUNT = 60;
 const FRAME_INTERVAL_MS = 33;
+// ViSign source clips are 30 frames (median ~12.34 fps), each repeated during
+// extraction to form the 60-frame training sequence.
+const VISIGN_FRAME_INTERVAL_MS = 80;
 const PREDICT_INTERVAL_MS = 300;
 const CAMERA_IDEAL_WIDTH = 960;
 const CAMERA_IDEAL_HEIGHT = 540;
@@ -27,6 +30,7 @@ const context = canvas.getContext("2d");
 const runSelect = el("runSelect");
 const modelSelect = el("modelSelect");
 const cameraButton = el("cameraButton");
+const nextWordButton = el("nextWordButton");
 
 let models = [];
 let runs = [];
@@ -48,6 +52,7 @@ let anchors = {};
 let activeHand = null;
 let soloSwitchCandidate = null;
 let soloSwitchStreak = 0;
+let wordPhase = "collecting";
 
 function showError(message) {
   const box = el("errorMessage");
@@ -83,7 +88,7 @@ function clearPrediction(message = "Đưa tay vào camera để xem kết quả.
   el("topPredictions").replaceChildren(placeholder);
 }
 
-function resetWindow() {
+function resetWindow({ preservePrediction = false } = {}) {
   frames = [];
   anchors = {};
   activeHand = null;
@@ -92,14 +97,31 @@ function resetWindow() {
   noHandStreak = 0;
   ambiguousHandStreak = 0;
   lastPredictAt = 0;
+  wordPhase = "collecting";
   el("frameCount").textContent = "0 / 60";
   el("frameFill").style.width = "0%";
-  clearPrediction();
+  if (!preservePrediction) clearPrediction();
+}
+
+function readyForNextWord() {
+  generation++;
+  resetWindow({ preservePrediction: true });
+  wordPhase = "ready";
+  setStatus("Sẵn sàng cho từ tiếp theo", true);
 }
 
 function updateProgress() {
   el("frameCount").textContent = `${frames.length} / ${FRAME_COUNT}`;
   el("frameFill").style.width = `${(frames.length / FRAME_COUNT) * 100}%`;
+}
+
+function selectedScope() {
+  const model = models.find((item) => item.id === modelSelect.value);
+  return model?.scope || runs.find((run) => run.id === model?.run_id)?.scope || "alphabet";
+}
+
+function acceptsTwoHands() {
+  return selectedScope() === "visign" || selectedScope() === "multivsl";
 }
 
 function setModelMeta() {
@@ -110,10 +132,18 @@ function setModelMeta() {
   const testCoverage = model.test_classes_with_support == null ? "" : ` · test ${model.test_classes_with_support}/${model.classes} nhãn`;
   const checkpoint = Number.isInteger(model.best_epoch) ? `Checkpoint epoch ${model.best_epoch}` : "Checkpoint VOYA gốc";
   el("modelMeta").textContent = `${checkpoint} · ${model.classes} nhãn${score}${valCoverage}${testCoverage}`;
-  const split = model.split_mode === "voya-original" ? "VOYA gốc"
+  const scope = selectedScope();
+  const split = scope === "visign" ? "ViSign · từ vựng · chia theo clip"
+    : scope === "multivsl" ? "Multi-VSL · từ vựng"
+    : model.split_mode === "voya-original" ? "VOYA gốc"
     : model.split_mode === "signer-disjoint" ? "Signer tách riêng" : "Split VOYA cũ";
   const coords = model.feature_mode === "xy" ? "x,y" : "x,y,z";
   el("datasetScope").textContent = `${split} · ${coords}`;
+  el("captureGuidance").textContent = acceptsTwoHands()
+    ? "Nhận một hoặc hai tay. Sau khi dự đoán, đưa tay ra khỏi khung hoặc bấm “Thử từ tiếp theo” để bắt đầu lượt mới."
+    : "Chỉ nhận một tay cho bảng chữ cái. Đổi tay hoặc mô hình sẽ thu lại 60 frame; khi thấy hai tay, hệ thống chờ bạn đưa một tay ra khỏi khung hình.";
+  nextWordButton.hidden = !acceptsTwoHands();
+  nextWordButton.disabled = !running;
 }
 
 function selectRun(runId, preferredModel = null, preserveWindow = false) {
@@ -353,10 +383,10 @@ async function requestPrediction() {
       showTopPredictions(data.top);
       if (Number.isFinite(data.confidence) && data.confidence > DISPLAY_CONFIDENCE_THRESHOLD) {
         showPrimaryPrediction(data);
-        setStatus("Đang nhận diện trực tiếp", true);
+        setStatus(acceptsTwoHands() ? "Đã dự đoán; đưa tay ra khỏi khung để thử từ mới" : "Đang nhận diện trực tiếp", true);
       } else {
         clearPrimaryPrediction();
-        setStatus("Chưa có dự đoán vượt 85%", true);
+        setStatus(acceptsTwoHands() ? "Chưa vượt 85%; đưa tay ra khỏi khung để thử từ mới" : "Chưa có dự đoán vượt 85%", true);
       }
       clearError();
     }
@@ -367,6 +397,9 @@ async function requestPrediction() {
     }
   } finally {
     predicting = false;
+    if (acceptsTwoHands() && wordPhase === "awaiting-clear" && noHandStreak >= NO_HAND_RESET_FRAMES) {
+      readyForNextWord();
+    }
   }
 }
 
@@ -377,8 +410,13 @@ function onResults(results) {
   const detected = (results.multiHandLandmarks || []).filter((points) => points?.length === 21);
   const hasHand = detected.length > 0;
   if (!hasHand) {
+    if (acceptsTwoHands() && wordPhase === "ready") return;
     ambiguousHandStreak = 0;
     noHandStreak++;
+    if (acceptsTwoHands() && wordPhase === "awaiting-clear" && noHandStreak >= NO_HAND_RESET_FRAMES) {
+      if (!predicting) readyForNextWord();
+      return;
+    }
     if (noHandStreak === NO_HAND_RESET_FRAMES) {
       generation++;
       frames = [];
@@ -407,26 +445,41 @@ function onResults(results) {
   ambiguousHandStreak = 0;
   drawHand(assigned.left, "#55e2ca");
   drawHand(assigned.right, "#8db5ff");
-  if (assigned.left && assigned.right) {
-    if (frames.length || activeHand) {
+  if (acceptsTwoHands() && wordPhase === "awaiting-clear") return;
+  if (acceptsTwoHands() && wordPhase === "ready") {
+    clearPrediction();
+    wordPhase = "collecting";
+  }
+  if (!acceptsTwoHands()) {
+    if (assigned.left && assigned.right) {
+      if (frames.length || activeHand) {
+        generation++;
+        resetWindow();
+      }
+      setStatus("Bảng chữ cái: chỉ đưa một tay vào khung hình", true);
+      return;
+    }
+    const side = assigned.left ? "left" : "right";
+    if (activeHand && activeHand !== side) {
       generation++;
       resetWindow();
     }
-    setStatus("Bảng chữ cái: chỉ đưa một tay vào khung hình", true);
-    return;
+    activeHand = side;
+  } else {
+    activeHand = null;
   }
-  const side = assigned.left ? "left" : "right";
-  if (activeHand && activeHand !== side) {
-    generation++;
-    resetWindow();
-  }
-  activeHand = side;
-  frames.push(encodeFrame(assigned));
-  if (frames.length > FRAME_COUNT) frames.shift();
+  const encoded = encodeFrame(assigned);
+  frames.push(encoded);
+  if (selectedScope() === "visign") frames.push(encoded.slice());
+  if (frames.length > FRAME_COUNT) frames.splice(0, frames.length - FRAME_COUNT);
   updateProgress();
   if (frames.length < FRAME_COUNT) setStatus(`Đang thu dữ liệu: ${frames.length}/60 frame`, true);
   const now = performance.now();
-  if (frames.length === FRAME_COUNT && now - lastPredictAt >= PREDICT_INTERVAL_MS) {
+  if (frames.length === FRAME_COUNT && acceptsTwoHands()) {
+    wordPhase = "awaiting-clear";
+    setStatus("Đang suy luận từ vựng...", true);
+    void requestPrediction();
+  } else if (frames.length === FRAME_COUNT && now - lastPredictAt >= PREDICT_INTERVAL_MS) {
     lastPredictAt = now;
     void requestPrediction();
   }
@@ -435,7 +488,8 @@ function onResults(results) {
 async function cameraLoop(timestamp) {
   if (!running) return;
   rafId = requestAnimationFrame(cameraLoop);
-  if (sending || timestamp - lastFrameAt < FRAME_INTERVAL_MS || video.readyState < 2) return;
+  const frameInterval = selectedScope() === "visign" ? VISIGN_FRAME_INTERVAL_MS : FRAME_INTERVAL_MS;
+  if (sending || timestamp - lastFrameAt < frameInterval || video.readyState < 2) return;
   lastFrameAt = timestamp;
   sending = true;
   try {
@@ -481,6 +535,7 @@ async function startCamera() {
     running = true;
     generation++;
     resetWindow();
+    nextWordButton.disabled = !acceptsTwoHands();
     el("cameraPlaceholder").hidden = true;
     cameraButton.textContent = "Tắt camera";
     setStatus("Đang tìm bàn tay...", true);
@@ -510,6 +565,7 @@ async function stopCamera() {
   el("cameraPlaceholder").hidden = false;
   cameraButton.textContent = "Bật camera";
   resetWindow();
+  nextWordButton.disabled = true;
   setStatus("Sẵn sàng bật camera");
 }
 
@@ -523,6 +579,12 @@ modelSelect.addEventListener("change", () => {
 cameraButton.addEventListener("click", () => {
   if (running) void stopCamera();
   else void startCamera();
+});
+nextWordButton.addEventListener("click", () => {
+  if (!running || !acceptsTwoHands()) return;
+  generation++;
+  resetWindow();
+  setStatus("Đang thu từ mới", true);
 });
 window.addEventListener("pagehide", () => { if (running) void stopCamera(); });
 cameraButton.disabled = true;

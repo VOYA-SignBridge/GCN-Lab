@@ -54,18 +54,26 @@ def export_test_report(run_dir: Path, report: dict) -> dict[str, str]:
         writer.writeheader()
         writer.writerows({field: item[field] for field in fields} for item in per_class)
 
-    side = max(9, size * 0.48)
+    # A full 1000-class PNG would require a multi-gigapixel figure. Keep the
+    # complete CSVs above and render the most supported classes for inspection.
+    shown = sorted(range(size), key=lambda index: (-int(support[index, 0]), index))[:60]
+    shown_labels = [labels[index] for index in shown]
+    shown_counts = counts[np.ix_(shown, shown)]
+    shown_normalized = normalized[np.ix_(shown, shown)]
+    shown_size = len(shown)
+    side = max(9, shown_size * 0.48)
     fig, ax = plt.subplots(figsize=(side + 1.5, side))
-    image = ax.imshow(normalized * 100, vmin=0, vmax=100, cmap="Blues", interpolation="nearest")
-    ax.set_xticks(range(size), labels=labels, rotation=90, fontsize=7 if size > 25 else 8)
-    ax.set_yticks(range(size), labels=labels, fontsize=7 if size > 25 else 8)
+    image = ax.imshow(shown_normalized * 100, vmin=0, vmax=100, cmap="Blues", interpolation="nearest")
+    ax.set_xticks(range(shown_size), labels=shown_labels, rotation=90, fontsize=7 if shown_size > 25 else 8)
+    ax.set_yticks(range(shown_size), labels=shown_labels, fontsize=7 if shown_size > 25 else 8)
     ax.set_xlabel("Predicted label")
     ax.set_ylabel("True label")
-    ax.set_title(f"{report['model']} | Test confusion matrix | n={test['samples']}")
-    for row, col in np.argwhere(counts > 0):
-        ax.text(col, row, str(counts[row, col]), ha="center", va="center",
-                fontsize=6 if size > 25 else 7,
-                color="white" if normalized[row, col] >= 0.55 else "black")
+    subset = f" | top {shown_size} classes by support" if shown_size < size else ""
+    ax.set_title(f"{report['model']} | Test confusion matrix | n={test['samples']}{subset}")
+    for row, col in np.argwhere(shown_counts > 0):
+        ax.text(col, row, str(shown_counts[row, col]), ha="center", va="center",
+                fontsize=6 if shown_size > 25 else 7,
+                color="white" if shown_normalized[row, col] >= 0.55 else "black")
     fig.colorbar(image, ax=ax, label="Share of true class (%)", shrink=0.8)
     fig.tight_layout()
     fig.savefig(run_dir / image_file, dpi=160)
@@ -81,7 +89,9 @@ def export_test_report(run_dir: Path, report: dict) -> dict[str, str]:
 def write_comparison_report(suite: Path, summary: dict) -> Path:
     """Create a single Markdown report that shows all three test heatmaps."""
     lines = [
-        "# So sánh ba kiến trúc trên VOYA",
+        "# So sánh ba kiến trúc trên " + {
+            "multivsl": "Multi-VSL", "visign": "ViSignLanguage-Video",
+        }.get(summary.get("scope"), "VOYA"),
         "",
         f"- Phạm vi: `{summary['scope']}`; đầu vào: `{summary['feature_mode']}`; seed: `{summary['seed']}`.",
         ("- Chia theo mẫu, phân tầng từng nhãn: signer có thể xuất hiện ở train/val/test; "

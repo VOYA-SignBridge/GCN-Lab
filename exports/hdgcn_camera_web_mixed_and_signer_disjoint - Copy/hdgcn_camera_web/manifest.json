@@ -1,0 +1,30 @@
+{
+  "files_sha256": {
+    "app.py": "32207cd80cc69eda37f736a4f8780b9eaf2706ba5ccecc7fecb1e592d560b0d7",
+    "checkpoints/hdgcn_mixed.pt": "b179ff31b67750a0cc57519156b529dca5c24bc4e3ab0018d821aa74cec0567d",
+    "checkpoints/hdgcn_signer_disjoint.pt": "804ad36ec1f2ee8bea4004e2b7a0692dc682529dbee41827cea3cfb448449a63",
+    "model_info.json": "373f35956fab9262891466a3c176247f664d5e542462bbccae85af6759196325",
+    "models/__init__.py": "dba07f46cb82e784b6c9706a2a7cd5937318440a5cabb53645a84e855364b6b1",
+    "models/graph.py": "4112fcfa9e799060591af0cc087f4d89f8786d0f05c0ef2c7753c8edc74d6bda",
+    "models/hd_gcn.py": "f5160bfe32eb7d85a4d4faa6493e24d4590f87e13ffd9194af41d437bced0e44",
+    "models/temporal.py": "c5acab7ee6491a3c89906eb59024b1026f6ed3f945e81a819a76c3105da12b7b",
+    "normalization.py": "36ec7020e1cf57048b67c203e898564a986f47eef696416ec3ccd1da18b772a5",
+    "README.md": "d118e0b90603be9823e9be9d7c386ab4af158d9872341a6d36fbfed88621463b",
+    "requirements.txt": "858162f1db5c6760769ee793a9ceb8854b1f165392aeeba99047d9ca0acd07fe",
+    "start_windows.bat": "b93a7dae8e978c4a2ed44df8111318343823b3fe7f4262e24dfc35d3e3c9b2e4",
+    "static/app.css": "c1be1493797b5ca377df8c0c5e6338c8e9c91c2f2f2e8b799cfdeb09b6a073fd",
+    "static/app.js": "fc4dc1490e3553ddae7be2cc5ef7b6829975c756dd04896fb36377cf5186eadb",
+    "static/index.html": "e160abc442f6058109e507b660e0d66f3bad9f4822d32b1788e2c342c7e72b87",
+    "vendor/hand_landmark_full.tflite": "8c026882c9ec059ce0f8e75266bee5a9a23c341a40e0000df755374d3d1b9b68",
+    "vendor/hand_landmark_lite.tflite": "d7fde8ac11f8ce03f8663775bfc323f4fc9f2a38062b4f4efa142874ef5b2a48",
+    "vendor/hands.binarypb": "ab76c4215fca99cc2db1b5885cb8398d210e59ebe685245f72e692b4b58421e4",
+    "vendor/hands.js": "a68b21c9553d614384f7f459622e46e02e3c9cfdf7392915a2fa1d615e338473",
+    "vendor/hands_solution_packed_assets.data": "bdce7b66bfc5b39ba86a47775c98e0b186fe73f8308c2279f852af4c89ffdf42",
+    "vendor/hands_solution_packed_assets_loader.js": "d05c073a62a0c8d2d21c18bc8f158424ece0078ea00a636e9527083b10ca1e17",
+    "vendor/hands_solution_simd_wasm_bin.data": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vendor/hands_solution_simd_wasm_bin.js": "7720172e0775636e64955fb1091958c8294e01aa100c3272b59b2a543c028cb5",
+    "vendor/hands_solution_simd_wasm_bin.wasm": "78ef7eb86ebc6424ac06b13f89b9a1fc01ff35e07520e37de98887cf88c06653",
+    "vendor/hands_solution_wasm_bin.js": "2e1faa9965a87f496316e85731c41bde1d9b07dd448f6cd30f5c2262bcd35e29",
+    "vendor/hands_solution_wasm_bin.wasm": "4e70eaf8063e0e9ac10e682d9d6b55c08d0788f0a8d49925e2e484636526e157"
+  }
+}

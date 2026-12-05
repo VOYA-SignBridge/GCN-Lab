@@ -50,3 +50,32 @@ python -X utf8 web_app.py --port 8767 --device cuda
 ```
 
 Mở [web thử camera](http://127.0.0.1:8767) để chọn phiên và kiến trúc. Dữ liệu MSL-ABC có thể thêm riêng qua `run.py prepare-msl`; hai lượt báo cáo ở trên không dùng MSL.
+
+## Multi-VSL từ video chính diện
+
+`Videos_demo` có 352 video chính diện thuộc 297 nhãn từ vựng. MediaPipe trích xuất đạt ngưỡng ≥36/60 frame ở **285 video, 245 nhãn**; 67 video bị loại. Trong 245 nhãn còn lại, 209 nhãn chỉ có một video, 32 nhãn có hai, 4 nhãn có ba. Chi tiết: `processed_xyz_16x9/inventory.json` và `extraction.json`. Bộ skeleton 2D có 28.406 clip chính diện, nhưng chúng không bổ sung thêm video `xyz`.
+
+```powershell
+cd D:\VOYA\Lab\CTR-GCN
+python prepare_multivsl.py audit
+python prepare_multivsl.py extract
+# Khi đã có video chính diện đầy đủ:
+python prepare_multivsl.py split --mode signer-disjoint
+python run.py compare --scope multivsl --split-mode signer-disjoint --manifest-dir "D:\VOYA\Lab\dataset\Multi VSL\processed_xyz_16x9" --feature-mode xyz --augmentation-profile full --epochs 100 --batch-size 32 --early-stopping-patience 15 --device cuda
+```
+
+Bộ trích xuất dò tay trên frame gốc để giữ độ rõ, rồi quy đổi tọa độ sang canvas 16:9 có viền, lấy 60 frame × 42 khớp × `xyz` và chuẩn hóa như VOYA. Augmentation VOYA `full` chỉ chạy lúc train; val/test dùng clip gốc. Với seed 42, bản demo có **0 nhãn** xuất hiện ở cả ba tập khi tách signer, nên lệnh `split` dừng và chưa có model mới. Cần video chính diện đầy đủ để đánh giá bài toán 1.000 nhãn một cách đáng tin cậy.
+
+## ViSignLanguage-Video (100 từ vựng)
+
+Thư mục `train` có 3.875 MP4 nhưng chỉ 2.776 nội dung khác nhau; 2 nội dung được gán nhãn mâu thuẫn đã bị loại, còn **2.774 video duy nhất ở 100 lớp**. Hai tập test của cuộc thi không có nhãn cục bộ và có nội dung trùng train/test khác, nên chỉ dùng `train` để tạo split mới. CSV metadata có 828 dòng tên nhãn lỗi mã hóa; tên thư mục và `label_mapping.pkl` là nguồn nhãn. Báo cáo đầy đủ: `D:\VOYA\Lab\dataset\ViSignLanguage-Video\processed_xyz_16x9\audit.json`.
+
+```powershell
+cd D:\VOYA\Lab\CTR-GCN
+python -X utf8 prepare_visign.py audit
+python -X utf8 prepare_visign.py extract
+python -X utf8 prepare_visign.py split --seed 42
+python -X utf8 run.py compare --scope visign --split-mode sample --manifest-dir D:\VOYA\Lab\dataset\ViSignLanguage-Video\processed_xyz_16x9 --feature-mode xyz --augmentation-profile full --epochs 100 --batch-size 32 --early-stopping-patience 15 --device cuda
+```
+
+Extractor chỉ xử lý một bản cho mỗi hash, dò trên frame gốc 224×224, quy đổi tọa độ sang canvas 16:9, lấy mẫu thành 60 frame rồi chuẩn hóa như VOYA. Lượt chạy hiện tại có **2.100 clip đạt, 99 lớp** (train 1.646 / val 226 / test 226); lớp **Thương** bị loại vì chỉ còn 2 clip đạt. Test accuracy / macro-F1 lần lượt: HandGCN **70,80% / 60,64%**, HD-GCN **85,40% / 76,86%**, CTR-GCN **88,05% / 81,18%**. Augmentation `full` chỉ áp dụng khi train. Web nhận một hoặc hai tay cho model từ vựng, lặp 30 lần đo camera thành 60 frame và dự đoán một lần mỗi lượt; bỏ tay khỏi khung hoặc bấm "Thử từ tiếp theo" để bắt đầu lượt mới. Model bảng chữ cái vẫn nhận một tay. Không có danh tính signer, nên split này không đo khả năng tổng quát sang signer mới.
