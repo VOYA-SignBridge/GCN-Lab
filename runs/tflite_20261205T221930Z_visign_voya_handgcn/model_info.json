@@ -1,0 +1,76 @@
+{
+  "preset": "visign_voya_handgcn",
+  "architecture": "voya_handgcn",
+  "framework": "tensorflow",
+  "scope": "visign",
+  "split_mode": "sample",
+  "split_seed": 42,
+  "source_manifest": "/mnt/d/VOYA/Lab/dataset/ViSignLanguage-Video/processed_xyz_16x9/manifest.json",
+  "source_manifest_sha256": "72129bf3535744270495492e2242c401500801a3a1c32775473dcdb6b3af7127",
+  "source_split_sha256": {
+    "extraction": "266604e79536b2ecf344ee22485e390f69a77606228ae6fee8ced8dc954cbc87"
+  },
+  "prepared_split_sha256": {
+    "train": "21f8e6cff192c0a6102726e93c4663a3a37abec8c2c45be1e899ca88f20e5dd7",
+    "val": "9acc8143a56410a1bd2ddf052634502c4ee9787e25d28f2ed0956e6dd937a741",
+    "test": "8aea0dad515f2c68ed353527343ddc6d14b8644044e288693867afc955f1c1ec"
+  },
+  "normalization_version": "hands126_v1",
+  "feature_mode": "xyz",
+  "input_shape": [
+    1,
+    60,
+    126
+  ],
+  "input_dtype": "float32",
+  "joint_order": "MediaPipe hand 0..20, hand 21..41; xyz per joint",
+  "output": "logits; apply softmax for display confidence",
+  "labels_file": "labels.json",
+  "tflite_file": "model.tflite",
+  "tflite_sha256": "effff582bacb927336c514f8c7b1ebf738f6f6683a427a3669103b2e3a2e9a37",
+  "tflite_max_abs_logit_error": 7.62939453125e-06,
+  "augmentation_profile": "full",
+  "seed": 42,
+  "learning_rate_initial": 0.001,
+  "lr_scheduler": {
+    "type": "plateau",
+    "monitor": "val_macro_f1_supported",
+    "patience": 3,
+    "factor": 0.5,
+    "min_learning_rate": 1e-05
+  },
+  "base_width": null,
+  "training_device": "GPU",
+  "augmentation": {
+    "profile": "full",
+    "enabled": true,
+    "augmentation_contract_version": "v2_wrist_centered_mirror",
+    "p": 0.9,
+    "noise_std": 0.008,
+    "scale_range": [
+      0.97,
+      1.03
+    ],
+    "translation_std": 0.01,
+    "mirror_prob": 0.5,
+    "dropout_prob": 0.015,
+    "temporal_mask_prob": 0.0,
+    "temporal_jitter_prob": 0.25,
+    "max_temporal_shift": 2
+  },
+  "tensorflow_version": "2.21.0",
+  "trainable_parameters": 135076,
+  "tf_model_source_sha256": "b5a9e586e30bae4aa411db0c3fed30d2e2681c66ae62e2cb983d2add382b2573",
+  "trainer_source_sha256": "a1724f80e487f269329d4011c2759c716c8cbf2de85eb2c0a6a47dcf1d9611cc",
+  "exporter_source_sha256": "a1724f80e487f269329d4011c2759c716c8cbf2de85eb2c0a6a47dcf1d9611cc",
+  "best_epoch": 63,
+  "epochs_trained": 78,
+  "early_stopped": true,
+  "selection_metric": "val_macro_f1_supported",
+  "validation_accuracy": 0.7123893805309734,
+  "validation_macro_f1_supported": 0.571367353185535,
+  "test_accuracy": 0.6902654867256637,
+  "test_macro_f1_supported": 0.5462081128747795,
+  "classes_with_val_support": 99,
+  "classes_with_test_support": 99
+}

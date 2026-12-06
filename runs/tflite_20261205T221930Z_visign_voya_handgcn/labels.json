@@ -1,0 +1,596 @@
+[
+  {
+    "index": 0,
+    "class_uid": "visign:0",
+    "label_original": "An ủi",
+    "class_id": 0
+  },
+  {
+    "index": 1,
+    "class_uid": "visign:1",
+    "label_original": "Áp dụng",
+    "class_id": 1
+  },
+  {
+    "index": 2,
+    "class_uid": "visign:2",
+    "label_original": "Ăn",
+    "class_id": 2
+  },
+  {
+    "index": 3,
+    "class_uid": "visign:3",
+    "label_original": "Ăn mừng",
+    "class_id": 3
+  },
+  {
+    "index": 4,
+    "class_uid": "visign:4",
+    "label_original": "Ban ngày",
+    "class_id": 4
+  },
+  {
+    "index": 5,
+    "class_uid": "visign:5",
+    "label_original": "Ban đêm",
+    "class_id": 5
+  },
+  {
+    "index": 6,
+    "class_uid": "visign:6",
+    "label_original": "Bàn tay",
+    "class_id": 6
+  },
+  {
+    "index": 7,
+    "class_uid": "visign:7",
+    "label_original": "Băn khoăn",
+    "class_id": 7
+  },
+  {
+    "index": 8,
+    "class_uid": "visign:8",
+    "label_original": "Bạn thân",
+    "class_id": 8
+  },
+  {
+    "index": 9,
+    "class_uid": "visign:9",
+    "label_original": "Bế mạc",
+    "class_id": 9
+  },
+  {
+    "index": 10,
+    "class_uid": "visign:10",
+    "label_original": "Bệnh nhân",
+    "class_id": 10
+  },
+  {
+    "index": 11,
+    "class_uid": "visign:11",
+    "label_original": "Bệnh viện",
+    "class_id": 11
+  },
+  {
+    "index": 12,
+    "class_uid": "visign:12",
+    "label_original": "Biết",
+    "class_id": 12
+  },
+  {
+    "index": 13,
+    "class_uid": "visign:13",
+    "label_original": "Biếu tặng",
+    "class_id": 13
+  },
+  {
+    "index": 14,
+    "class_uid": "visign:14",
+    "label_original": "Bộ y tế",
+    "class_id": 14
+  },
+  {
+    "index": 15,
+    "class_uid": "visign:15",
+    "label_original": "Cá",
+    "class_id": 15
+  },
+  {
+    "index": 16,
+    "class_uid": "visign:16",
+    "label_original": "Cách ly",
+    "class_id": 16
+  },
+  {
+    "index": 17,
+    "class_uid": "visign:17",
+    "label_original": "Cám dỗ",
+    "class_id": 17
+  },
+  {
+    "index": 18,
+    "class_uid": "visign:18",
+    "label_original": "Cần",
+    "class_id": 18
+  },
+  {
+    "index": 19,
+    "class_uid": "visign:19",
+    "label_original": "Cảm ơn",
+    "class_id": 19
+  },
+  {
+    "index": 20,
+    "class_uid": "visign:20",
+    "label_original": "Chào",
+    "class_id": 20
+  },
+  {
+    "index": 21,
+    "class_uid": "visign:21",
+    "label_original": "Chân",
+    "class_id": 21
+  },
+  {
+    "index": 22,
+    "class_uid": "visign:22",
+    "label_original": "Chấp nhận",
+    "class_id": 22
+  },
+  {
+    "index": 23,
+    "class_uid": "visign:23",
+    "label_original": "Chạy",
+    "class_id": 23
+  },
+  {
+    "index": 24,
+    "class_uid": "visign:24",
+    "label_original": "Chậm lại",
+    "class_id": 24
+  },
+  {
+    "index": 25,
+    "class_uid": "visign:25",
+    "label_original": "Chiều",
+    "class_id": 25
+  },
+  {
+    "index": 26,
+    "class_uid": "visign:26",
+    "label_original": "Cho",
+    "class_id": 26
+  },
+  {
+    "index": 27,
+    "class_uid": "visign:27",
+    "label_original": "Chúng ta",
+    "class_id": 27
+  },
+  {
+    "index": 28,
+    "class_uid": "visign:28",
+    "label_original": "Con gấu",
+    "class_id": 28
+  },
+  {
+    "index": 29,
+    "class_uid": "visign:29",
+    "label_original": "Có thể",
+    "class_id": 29
+  },
+  {
+    "index": 30,
+    "class_uid": "visign:30",
+    "label_original": "Cơ thể",
+    "class_id": 30
+  },
+  {
+    "index": 31,
+    "class_uid": "visign:31",
+    "label_original": "Cứu",
+    "class_id": 31
+  },
+  {
+    "index": 32,
+    "class_uid": "visign:32",
+    "label_original": "Dạy dỗ",
+    "class_id": 32
+  },
+  {
+    "index": 33,
+    "class_uid": "visign:33",
+    "label_original": "Dễ",
+    "class_id": 33
+  },
+  {
+    "index": 34,
+    "class_uid": "visign:34",
+    "label_original": "Ghét",
+    "class_id": 34
+  },
+  {
+    "index": 35,
+    "class_uid": "visign:35",
+    "label_original": "Giúp",
+    "class_id": 35
+  },
+  {
+    "index": 36,
+    "class_uid": "visign:36",
+    "label_original": "Hâm mộ",
+    "class_id": 36
+  },
+  {
+    "index": 37,
+    "class_uid": "visign:37",
+    "label_original": "Ho",
+    "class_id": 37
+  },
+  {
+    "index": 38,
+    "class_uid": "visign:38",
+    "label_original": "Hôm nay",
+    "class_id": 38
+  },
+  {
+    "index": 39,
+    "class_uid": "visign:39",
+    "label_original": "Họ",
+    "class_id": 39
+  },
+  {
+    "index": 40,
+    "class_uid": "visign:40",
+    "label_original": "Học sinh",
+    "class_id": 40
+  },
+  {
+    "index": 41,
+    "class_uid": "visign:41",
+    "label_original": "Hy sinh",
+    "class_id": 41
+  },
+  {
+    "index": 42,
+    "class_uid": "visign:42",
+    "label_original": "Kết hôn",
+    "class_id": 42
+  },
+  {
+    "index": 43,
+    "class_uid": "visign:43",
+    "label_original": "Khai báo",
+    "class_id": 43
+  },
+  {
+    "index": 44,
+    "class_uid": "visign:44",
+    "label_original": "Khẩu trang",
+    "class_id": 44
+  },
+  {
+    "index": 45,
+    "class_uid": "visign:45",
+    "label_original": "Khóc",
+    "class_id": 45
+  },
+  {
+    "index": 46,
+    "class_uid": "visign:46",
+    "label_original": "Khu cách ly",
+    "class_id": 46
+  },
+  {
+    "index": 47,
+    "class_uid": "visign:47",
+    "label_original": "Lây bệnh",
+    "class_id": 47
+  },
+  {
+    "index": 48,
+    "class_uid": "visign:48",
+    "label_original": "Lo lắng",
+    "class_id": 48
+  },
+  {
+    "index": 49,
+    "class_uid": "visign:49",
+    "label_original": "Mời vào",
+    "class_id": 49
+  },
+  {
+    "index": 50,
+    "class_uid": "visign:50",
+    "label_original": "Mua",
+    "class_id": 50
+  },
+  {
+    "index": 51,
+    "class_uid": "visign:51",
+    "label_original": "Nặng",
+    "class_id": 51
+  },
+  {
+    "index": 52,
+    "class_uid": "visign:52",
+    "label_original": "Nghe",
+    "class_id": 52
+  },
+  {
+    "index": 53,
+    "class_uid": "visign:53",
+    "label_original": "Nghỉ ngơi",
+    "class_id": 53
+  },
+  {
+    "index": 54,
+    "class_uid": "visign:54",
+    "label_original": "Ngón tay",
+    "class_id": 54
+  },
+  {
+    "index": 55,
+    "class_uid": "visign:55",
+    "label_original": "Nhà",
+    "class_id": 55
+  },
+  {
+    "index": 56,
+    "class_uid": "visign:56",
+    "label_original": "Nhầm",
+    "class_id": 56
+  },
+  {
+    "index": 57,
+    "class_uid": "visign:57",
+    "label_original": "Nhìn",
+    "class_id": 57
+  },
+  {
+    "index": 58,
+    "class_uid": "visign:58",
+    "label_original": "Nhớ",
+    "class_id": 58
+  },
+  {
+    "index": 59,
+    "class_uid": "visign:59",
+    "label_original": "Nói",
+    "class_id": 59
+  },
+  {
+    "index": 60,
+    "class_uid": "visign:60",
+    "label_original": "Nói xấu",
+    "class_id": 60
+  },
+  {
+    "index": 61,
+    "class_uid": "visign:61",
+    "label_original": "Nôn ói",
+    "class_id": 61
+  },
+  {
+    "index": 62,
+    "class_uid": "visign:62",
+    "label_original": "Ô tô",
+    "class_id": 62
+  },
+  {
+    "index": 63,
+    "class_uid": "visign:63",
+    "label_original": "Phạt",
+    "class_id": 63
+  },
+  {
+    "index": 64,
+    "class_uid": "visign:64",
+    "label_original": "Phía sau",
+    "class_id": 64
+  },
+  {
+    "index": 65,
+    "class_uid": "visign:65",
+    "label_original": "Phỏng vấn",
+    "class_id": 65
+  },
+  {
+    "index": 66,
+    "class_uid": "visign:66",
+    "label_original": "Phục hồi",
+    "class_id": 66
+  },
+  {
+    "index": 67,
+    "class_uid": "visign:67",
+    "label_original": "Rau",
+    "class_id": 67
+  },
+  {
+    "index": 68,
+    "class_uid": "visign:68",
+    "label_original": "Rẽ phải",
+    "class_id": 68
+  },
+  {
+    "index": 69,
+    "class_uid": "visign:69",
+    "label_original": "Rẽ trái",
+    "class_id": 69
+  },
+  {
+    "index": 70,
+    "class_uid": "visign:70",
+    "label_original": "San sẻ",
+    "class_id": 70
+  },
+  {
+    "index": 71,
+    "class_uid": "visign:71",
+    "label_original": "Sốt",
+    "class_id": 71
+  },
+  {
+    "index": 72,
+    "class_uid": "visign:72",
+    "label_original": "Sử dụng",
+    "class_id": 72
+  },
+  {
+    "index": 73,
+    "class_uid": "visign:73",
+    "label_original": "Tập luyện",
+    "class_id": 73
+  },
+  {
+    "index": 74,
+    "class_uid": "visign:74",
+    "label_original": "Thất lạc",
+    "class_id": 74
+  },
+  {
+    "index": 75,
+    "class_uid": "visign:75",
+    "label_original": "Thăm",
+    "class_id": 75
+  },
+  {
+    "index": 76,
+    "class_uid": "visign:76",
+    "label_original": "Thích",
+    "class_id": 76
+  },
+  {
+    "index": 77,
+    "class_uid": "visign:78",
+    "label_original": "Thức ăn",
+    "class_id": 78
+  },
+  {
+    "index": 78,
+    "class_uid": "visign:79",
+    "label_original": "Thức dậy",
+    "class_id": 79
+  },
+  {
+    "index": 79,
+    "class_uid": "visign:80",
+    "label_original": "Tôi",
+    "class_id": 80
+  },
+  {
+    "index": 80,
+    "class_uid": "visign:81",
+    "label_original": "Tối",
+    "class_id": 81
+  },
+  {
+    "index": 81,
+    "class_uid": "visign:82",
+    "label_original": "Trưa",
+    "class_id": 82
+  },
+  {
+    "index": 82,
+    "class_uid": "visign:83",
+    "label_original": "Trường học",
+    "class_id": 83
+  },
+  {
+    "index": 83,
+    "class_uid": "visign:84",
+    "label_original": "Uống",
+    "class_id": 84
+  },
+  {
+    "index": 84,
+    "class_uid": "visign:85",
+    "label_original": "Ủng hộ",
+    "class_id": 85
+  },
+  {
+    "index": 85,
+    "class_uid": "visign:86",
+    "label_original": "Vâng lời",
+    "class_id": 86
+  },
+  {
+    "index": 86,
+    "class_uid": "visign:87",
+    "label_original": "Virus",
+    "class_id": 87
+  },
+  {
+    "index": 87,
+    "class_uid": "visign:88",
+    "label_original": "Xa",
+    "class_id": 88
+  },
+  {
+    "index": 88,
+    "class_uid": "visign:89",
+    "label_original": "Xe máy",
+    "class_id": 89
+  },
+  {
+    "index": 89,
+    "class_uid": "visign:90",
+    "label_original": "Xe đạp",
+    "class_id": 90
+  },
+  {
+    "index": 90,
+    "class_uid": "visign:91",
+    "label_original": "Xin lỗi",
+    "class_id": 91
+  },
+  {
+    "index": 91,
+    "class_uid": "visign:92",
+    "label_original": "Xin phép",
+    "class_id": 92
+  },
+  {
+    "index": 92,
+    "class_uid": "visign:93",
+    "label_original": "Xuất viện",
+    "class_id": 93
+  },
+  {
+    "index": 93,
+    "class_uid": "visign:94",
+    "label_original": "Xúc động",
+    "class_id": 94
+  },
+  {
+    "index": 94,
+    "class_uid": "visign:95",
+    "label_original": "Đâu",
+    "class_id": 95
+  },
+  {
+    "index": 95,
+    "class_uid": "visign:96",
+    "label_original": "Đầu",
+    "class_id": 96
+  },
+  {
+    "index": 96,
+    "class_uid": "visign:97",
+    "label_original": "Đẹp",
+    "class_id": 97
+  },
+  {
+    "index": 97,
+    "class_uid": "visign:98",
+    "label_original": "Đi",
+    "class_id": 98
+  },
+  {
+    "index": 98,
+    "class_uid": "visign:99",
+    "label_original": "Đồng ý",
+    "class_id": 99
+  }
+]

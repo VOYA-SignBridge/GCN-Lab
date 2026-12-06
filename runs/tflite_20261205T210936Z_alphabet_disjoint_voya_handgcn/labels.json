@@ -1,0 +1,212 @@
+[
+  {
+    "class_uid": "49ab9b7a-4a36-41ca-acea-92da53adc53c",
+    "label_original": "A",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 0
+  },
+  {
+    "class_uid": "cf079207-e73b-420c-9e82-47d42851154f",
+    "label_original": "Â",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 1
+  },
+  {
+    "class_uid": "80ab9d55-06b3-4fc7-8457-83c51cfe3ef7",
+    "label_original": "Ă",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 2
+  },
+  {
+    "class_uid": "60bed4e1-4f2f-4526-ad75-a4501ee58a85",
+    "label_original": "B",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 3
+  },
+  {
+    "class_uid": "fd742027-b37f-4ef3-934e-fb53f1905021",
+    "label_original": "C",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 4
+  },
+  {
+    "class_uid": "a447f40e-4e68-42c2-b20d-08ac5b12c451",
+    "label_original": "D",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 5
+  },
+  {
+    "class_uid": "4b68a54b-c902-4b54-b52b-5827c90ce04c",
+    "label_original": "Đ",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 6
+  },
+  {
+    "class_uid": "c09fc8ba-781d-434a-844c-ab57902e06ed",
+    "label_original": "E",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 7
+  },
+  {
+    "class_uid": "49d38489-1561-4146-9880-4ed7107b95e8",
+    "label_original": "Ê",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 8
+  },
+  {
+    "class_uid": "74491583-7d72-4b9f-91b5-18f039d50aa7",
+    "label_original": "G",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 9
+  },
+  {
+    "class_uid": "aa57b18a-8318-4030-b356-00eddeef3845",
+    "label_original": "H",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 10
+  },
+  {
+    "class_uid": "3910ecab-6306-4d26-a9ff-e7e923f7ad9f",
+    "label_original": "I",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 11
+  },
+  {
+    "class_uid": "d97fc7fd-0b6a-4feb-a857-d33ca6b9c12e",
+    "label_original": "K",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 12
+  },
+  {
+    "class_uid": "905a0da2-0e92-4d75-8253-45dc79d0f44d",
+    "label_original": "L",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 13
+  },
+  {
+    "class_uid": "6a698d04-19f5-4742-94dd-419deab85c49",
+    "label_original": "M",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 14
+  },
+  {
+    "class_uid": "07ab9408-4fc6-42ac-a41f-9ad289b91969",
+    "label_original": "N",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 15
+  },
+  {
+    "class_uid": "0cebb97d-5300-4297-952e-601fde506004",
+    "label_original": "O",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 16
+  },
+  {
+    "class_uid": "870073c5-30cc-40c6-9c7d-d9d01de52074",
+    "label_original": "Ô",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 17
+  },
+  {
+    "class_uid": "e19bfd88-5c54-4b76-a2c4-2b63e0054bfd",
+    "label_original": "Ơ",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 18
+  },
+  {
+    "class_uid": "bd134d66-3e4b-4273-a8cf-8e33966c8cbd",
+    "label_original": "P",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 19
+  },
+  {
+    "class_uid": "356d0732-cf18-4cfb-bded-5ac06d847a3e",
+    "label_original": "Q",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 20
+  },
+  {
+    "class_uid": "3a9d324b-5e21-4bc1-8cc1-7de8346b85b8",
+    "label_original": "R",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 21
+  },
+  {
+    "class_uid": "86198dbe-45b0-40c6-903e-10bc99642571",
+    "label_original": "S",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 22
+  },
+  {
+    "class_uid": "42d9e7de-4628-40e2-b90b-a235d32e6632",
+    "label_original": "T",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 23
+  },
+  {
+    "class_uid": "8c1e0174-e611-4300-8c1c-1565871f03aa",
+    "label_original": "U",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 24
+  },
+  {
+    "class_uid": "c8e6db29-fd24-47e2-b478-76fcb361c978",
+    "label_original": "Ư",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 25
+  },
+  {
+    "class_uid": "849d0b5c-96dd-4dc4-96cc-421d69364e40",
+    "label_original": "V",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 26
+  },
+  {
+    "class_uid": "f759ae47-ef10-40aa-9503-e9e259267a1e",
+    "label_original": "X",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 27
+  },
+  {
+    "class_uid": "ba9d934f-9836-4da5-946a-f6b5193a3cc8",
+    "label_original": "Y",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 28
+  },
+  {
+    "class_uid": "6df3b6d1-fa0c-4435-87ca-91e2cea78d13",
+    "label_original": "Z",
+    "language": "vn",
+    "dialect": "bang-chu-cai",
+    "index": 29
+  }
+]

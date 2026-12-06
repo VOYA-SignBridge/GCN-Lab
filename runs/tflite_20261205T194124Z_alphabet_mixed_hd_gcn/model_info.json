@@ -1,0 +1,58 @@
+{
+  "preset": "alphabet_mixed_hd_gcn",
+  "architecture": "hd_gcn",
+  "framework": "tensorflow",
+  "scope": "alphabet",
+  "split_mode": "sample",
+  "split_seed": 42,
+  "source_manifest": "/mnt/d/VOYA/Lab/CTR-GCN/manifests/new_resource_alphabet_sample_s42_v1/manifest.json",
+  "source_manifest_sha256": "65959f43917acb6d39a52e670c6e28f314199251ea2d5ae384780379f54d917b",
+  "source_split_sha256": {
+    "labels_csv": "e5578710ca81ea93766edc16c1911c64e2ed713fc9a9093a06bc130786befae0",
+    "samples_csv": "3ebc0e0a4836348c2998bb2d131692aefde37c6bfc0b83e0334431d222b6418c"
+  },
+  "prepared_split_sha256": {
+    "train": "478a2a88594cbc5ef8a784bf499a7f9af5d0a9a347fc0a873a9185138b334813",
+    "val": "d0142cd519adb31c9b0c941cf66d6797a51b9526fca5afcfd329bc2cd906ae7b",
+    "test": "313e24d3fdfaad50bee1b882711c37a0bf80bafef428a32fd71a2a67f41e34e7"
+  },
+  "normalization_version": "hands126_v1",
+  "feature_mode": "xyz",
+  "input_shape": [
+    1,
+    60,
+    126
+  ],
+  "input_dtype": "float32",
+  "joint_order": "MediaPipe hand 0..20, hand 21..41; xyz per joint",
+  "output": "logits; apply softmax for display confidence",
+  "labels_file": "labels.json",
+  "tflite_file": "model.tflite",
+  "tflite_sha256": "1eb03adba9d0a9d227e7ceb4cbd5db747266c37a9020cd26d5dd44608b7e1561",
+  "tflite_max_abs_logit_error": 4.291534423828125e-06,
+  "augmentation_profile": "full",
+  "seed": 42,
+  "base_width": 16,
+  "learning_rate_initial": 0.001,
+  "lr_scheduler": {
+    "type": "none"
+  },
+  "training_device": "GPU",
+  "tensorflow_version": "2.21.0",
+  "trainable_parameters": 292347,
+  "tf_model_source_sha256": "b5a9e586e30bae4aa411db0c3fed30d2e2681c66ae62e2cb983d2add382b2573",
+  "trainer_source_sha256": null,
+  "exporter_source_sha256": "a1724f80e487f269329d4011c2759c716c8cbf2de85eb2c0a6a47dcf1d9611cc",
+  "best_epoch": 45,
+  "epochs_trained": 60,
+  "early_stopped": true,
+  "selection_metric": "val_macro_f1_supported",
+  "validation_accuracy": 0.9636363636363636,
+  "validation_macro_f1_supported": 0.9630041303529076,
+  "test_accuracy": 0.9667519181585678,
+  "test_macro_f1_supported": 0.9650233988979158,
+  "classes_with_val_support": 30,
+  "classes_with_test_support": 30,
+  "recovered_from_checkpoint": true,
+  "history_available": false
+}

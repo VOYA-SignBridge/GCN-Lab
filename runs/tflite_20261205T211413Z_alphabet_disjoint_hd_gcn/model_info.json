@@ -1,0 +1,77 @@
+{
+  "preset": "alphabet_disjoint_hd_gcn",
+  "architecture": "hd_gcn",
+  "framework": "tensorflow",
+  "scope": "alphabet",
+  "split_mode": "signer-disjoint",
+  "split_seed": 42,
+  "source_manifest": "/mnt/d/VOYA/Lab/CTR-GCN/manifests/new_resource_alphabet_signer_v1/manifest.json",
+  "source_manifest_sha256": "57bc233b5b13a36c2f3abc9ee08c7d6840007b171a7812abbbd05758041d6bd6",
+  "source_split_sha256": {
+    "labels_csv": "e5578710ca81ea93766edc16c1911c64e2ed713fc9a9093a06bc130786befae0",
+    "samples_csv": "3ebc0e0a4836348c2998bb2d131692aefde37c6bfc0b83e0334431d222b6418c"
+  },
+  "prepared_split_sha256": {
+    "train": "f3aa54f3950a50ce62b6474fa8b1c9c61d0dedb37cacc8bf6d85e91049bd8e31",
+    "val": "324b617ab1e8d7c0d445b59165d6ebc5b0b4276ff0025ee18043d562866a3318",
+    "test": "46ddd1f71a66d9f4798c955e3fe64c3edc7f8bacbca73df6af9cb2578b5113e9"
+  },
+  "normalization_version": "hands126_v1",
+  "feature_mode": "xyz",
+  "input_shape": [
+    1,
+    60,
+    126
+  ],
+  "input_dtype": "float32",
+  "joint_order": "MediaPipe hand 0..20, hand 21..41; xyz per joint",
+  "output": "logits; apply softmax for display confidence",
+  "labels_file": "labels.json",
+  "tflite_file": "model.tflite",
+  "tflite_sha256": "ec406ad0366b42c925ada96b8943afca2b81a7caa599980ada28f389836454e7",
+  "tflite_max_abs_logit_error": 4.76837158203125e-06,
+  "augmentation_profile": "full",
+  "seed": 42,
+  "learning_rate_initial": 0.001,
+  "lr_scheduler": {
+    "type": "plateau",
+    "monitor": "val_macro_f1_supported",
+    "patience": 3,
+    "factor": 0.5,
+    "min_learning_rate": 1e-05
+  },
+  "base_width": 16,
+  "training_device": "GPU",
+  "augmentation": {
+    "profile": "full",
+    "enabled": true,
+    "augmentation_contract_version": "v2_wrist_centered_mirror",
+    "p": 0.9,
+    "noise_std": 0.008,
+    "scale_range": [
+      0.97,
+      1.03
+    ],
+    "translation_std": 0.01,
+    "mirror_prob": 0.5,
+    "dropout_prob": 0.015,
+    "temporal_mask_prob": 0.0,
+    "temporal_jitter_prob": 0.25,
+    "max_temporal_shift": 2
+  },
+  "tensorflow_version": "2.21.0",
+  "trainable_parameters": 292347,
+  "tf_model_source_sha256": "b5a9e586e30bae4aa411db0c3fed30d2e2681c66ae62e2cb983d2add382b2573",
+  "trainer_source_sha256": "a1724f80e487f269329d4011c2759c716c8cbf2de85eb2c0a6a47dcf1d9611cc",
+  "exporter_source_sha256": "a1724f80e487f269329d4011c2759c716c8cbf2de85eb2c0a6a47dcf1d9611cc",
+  "best_epoch": 42,
+  "epochs_trained": 57,
+  "early_stopped": true,
+  "selection_metric": "val_macro_f1_supported",
+  "validation_accuracy": 0.8442437923250564,
+  "validation_macro_f1_supported": 0.788163122861042,
+  "test_accuracy": 0.8233333333333334,
+  "test_macro_f1_supported": 0.8070644911574602,
+  "classes_with_val_support": 29,
+  "classes_with_test_support": 30
+}

@@ -2,6 +2,8 @@
 
 So sánh ba kiến trúc trên chuỗi skeleton bàn tay VOYA (60 frame × 42 khớp, tọa độ `xyz`). `voya_handgcn` dùng đúng model HandGCN của VOYA; `hd_gcn` và `ctr_gcn` là các bản chuyển thể cho 42 khớp tay, không phải checkpoint nguyên bản của bài báo.
 
+Để tự huấn luyện 7 bản TensorFlow và xuất `.tflite` chạy trong browser, xem [hướng dẫn TensorFlow/TFLite](docs/tflite_browser.md). Web TFLite riêng ở `Lab/web` suy luận trên thiết bị người dùng; web cũ trong Lab này vẫn dùng backend PyTorch.
+
 ## Dữ liệu
 
 Hai lượt dưới đây dùng cùng **2.582 mẫu VOYA đã duyệt**, có feature hợp lệ và đã loại chuỗi trùng, gồm **30 nhãn bảng chữ cái**. Không dùng MSL hoặc dữ liệu ngoài. Cả ba model cùng seed 42, batch size 32, tối đa 80 epoch, early stopping patience 15, `xyz` và augmentation VOYA `full` chỉ trong train.
